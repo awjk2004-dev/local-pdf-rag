@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment
+.env
+
+# Local documents and data
+data/*
+!data/.gitkeep
+*.pdf
+
+# Local databases
+*.db
+*.sqlite3
+
+# AI models
+models/*
+!models/README.md
+
+# Temporary files
+*.log
+.DS_Store
+.vscode/

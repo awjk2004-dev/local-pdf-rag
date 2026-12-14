@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local PDF Assistant</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name" data-i18n="appName">Local PDF Assistant</span>
+            <span class="brand-subtitle" data-i18n="appSubtitle">Local-First Workspace</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="icon-btn sidebar-close-btn"
+          id="sidebarCloseBtn"
+          aria-label="Close sidebar"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-primary btn-full" id="newChatBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span data-i18n="newConversation">New Conversation</span>
+        </button>
+      </div>
+
+      <!-- Current Document Area -->
+      <section class="sidebar-section" aria-labelledby="currentDocHeading">
+        <div class="section-header">
+          <h2 class="section-title" id="currentDocHeading" data-i18n="currentDocument">Current Document</h2>
+        </div>
+        <div id="currentDocContainer"></div>
+      </section>
+
+      <!-- Documents Section -->
+      <section class="sidebar-section sidebar-section-grow" aria-labelledby="documentsHeading">
+        <div class="section-header">
+          <h2 class="section-title" id="documentsHeading" data-i18n="documents">Documents</h2>
+          <button type="button" class="text-btn" id="sidebarUploadBtn" data-i18n="addPdf">+ Add PDF</button>
+        </div>
+        <div class="documents-list" id="documentsList" role="list"></div>
+      </section>
+
+      <!-- System Status Placeholder -->
+      <footer class="sidebar-footer">
+        <div class="status-card" id="systemStatusCard" aria-live="polite">
+          <div class="status-row">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div class="status-info">
+              <span class="status-title" data-i18n="ollamaStatusTitle">Ollama: Visual Placeholder</span>
+              <span class="status-desc" data-i18n="ollamaStatusDesc">Not verified (frontend only)</span>
+            </div>
+          </div>
+          <div class="model-tags" aria-label="Configured local models">
+            <span class="model-tag">granite3.3:2b</span>
+            <span class="model-tag">qwen3-embedding:0.6b</span>
+          </div>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="sidebarOpenBtn"
+            aria-label="Open sidebar"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <div class="topbar-context">
+            <span class="topbar-doc-name" id="topbarDocTitle" data-i18n="noDocumentTitle">No document selected</span>
+            <span class="demo-badge" data-i18n="demoBadge">UI Demo</span>
+          </div>
+        </div>
+
+        <div class="topbar-end">
+          <div class="topbar-status-pill" title="Ollama status placeholder">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="topbar-status-text" data-i18n="topbarStatusPlaceholder">Ollama: Placeholder</span>
+          </div>
+
+          <div class="lang-switch" role="group" aria-label="Language selection">
+            <button type="button" class="lang-btn is-active" id="langEnBtn" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" id="langArBtn" data-lang="ar" aria-pressed="false">العربية</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="conversation-area">
+        <div class="conversation-scroll" id="conversationScroll">
+          <div class="conversation-container">
+            <!-- Welcome Screen -->
+            <section class="welcome-panel" id="welcomePanel" aria-labelledby="welcomeTitle">
+              <div class="welcome-hero">
+                <span class="welcome-eyebrow" data-i18n="welcomeEyebrow">Local-First PDF Question Answering</span>
+                <h1 class="welcome-title" id="welcomeTitle" data-i18n="welcomeTitle">Ask questions about your PDFs privately</h1>
+                <p class="welcome-desc" id="welcomeDesc" data-i18n="welcomeDesc">
+                  Inspect documents, ask focused questions, and verify answers against page-level source citations.
+                  Designed for local execution with Ollama. Currently displaying frontend demonstration data.
+                </p>
+              </div>
+
+              <!-- PDF Upload Drop Zone -->
+              <div
+                class="dropzone"
+                id="pdfDropzone"
+                role="button"
+                tabindex="0"
+                aria-labelledby="dropzoneTitle"
+                aria-describedby="dropzoneHint"
+              >
+                <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" hidden />
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <p class="dropzone-title" id="dropzoneTitle" data-i18n="dropzoneTitle">Drop a PDF file here, or choose from your device</p>
+                <p class="dropzone-hint" id="dropzoneHint" data-i18n="dropzoneHint">PDF files only • Local browser preview (no upload to external servers)</p>
+                <div class="dropzone-actions">
+                  <button type="button" class="btn btn-primary" id="browsePdfBtn" data-i18n="selectPdfBtn">Select PDF</button>
+                  <button type="button" class="btn btn-secondary" id="loadSampleBtn" data-i18n="loadSampleBtn">Load Sample Document (Demo)</button>
+                </div>
+                <p class="dropzone-error" id="dropzoneError" role="alert" hidden></p>
+              </div>
+
+              <div class="capabilities-grid">
+                <article class="capability-card">
+                  <h3 class="capability-title" data-i18n="cap1Title">Local AI Architecture</h3>
+                  <p class="capability-text" data-i18n="cap1Text">Built around Ollama with granite3.3:2b and qwen3-embedding:0.6b, with zero cloud dependencies.</p>
+                </article>
+                <article class="capability-card">
+                  <h3 class="capability-title" data-i18n="cap2Title">Inspectable Sources</h3>
+                  <p class="capability-text" data-i18n="cap2Text">Assistant answers include a dedicated sources section displaying the PDF filename and page number.</p>
+                </article>
+                <article class="capability-card">
+                  <h3 class="capability-title" data-i18n="cap3Title">English &amp; Arabic</h3>
+                  <p class="capability-text" data-i18n="cap3Text">Clean LTR and RTL layouts tailored for clear reading in both English and Modern Standard Arabic.</p>
+                </article>
+              </div>
+            </section>
+
+            <!-- Document Ready Empty State (when PDF is loaded, before first question) -->
+            <section class="doc-ready-panel" id="docReadyPanel" hidden aria-live="polite">
+              <div class="doc-ready-card">
+                <div class="doc-ready-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+                <div class="doc-ready-meta">
+                  <h2 class="doc-ready-title" id="docReadyTitle"></h2>
+                  <p class="doc-ready-subtitle" id="docReadySubtitle"></p>
+                </div>
+              </div>
+
+              <div class="suggestions-block" id="suggestionsBlock">
+                <p class="suggestions-label" data-i18n="suggestedQuestionsLabel">Try a sample question (Demo):</p>
+                <div class="suggestions-list" id="suggestedQuestions"></div>
+              </div>
+            </section>
+
+            <!-- Chat Messages -->
+            <div class="messages-list" id="messagesList" role="log" aria-live="polite" aria-label="Conversation messages" hidden></div>
+          </div>
+        </div>
+
+        <!-- Question Input Area -->
+        <div class="composer-region">
+          <div class="composer-container">
+            <div class="composer-alert" id="composerAlert" role="status" hidden></div>
+            <form class="composer-form" id="composerForm" novalidate>
+              <label class="sr-only" for="questionInput" data-i18n="inputLabel">Ask a question about the current document</label>
+              <textarea
+                id="questionInput"
+                class="composer-input"
+                rows="1"
+                placeholder="Ask a question about your PDF..."
+                aria-describedby="composerFootnote"
+              ></textarea>
+              <div class="composer-controls">
+                <button
+                  type="button"
+                  class="icon-btn composer-upload-btn"
+                  id="composerAttachBtn"
+                  aria-label="Upload PDF"
+                  title="Upload PDF"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                  </svg>
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary send-btn"
+                  id="sendBtn"
+                  disabled
+                  aria-label="Send question"
+                >
+                  <span data-i18n="send">Send</span>
+                  <svg class="send-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5" />
+                    <polyline points="5 12 12 5 19 12" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+            <p class="composer-footnote" id="composerFootnote" data-i18n="composerFootnote">
+              Frontend demo only: answers and source citations are simulated locally. Backend &amp; Ollama are not connected.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
