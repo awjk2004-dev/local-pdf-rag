@@ -17,9 +17,24 @@ DEFAULT_MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DEFAULT_MAX_PDF_PAGES = 100
 
 # Chunking targets (using approximate bilingual token estimation, not an exact BPE tokenizer).
-DEFAULT_CHUNK_TARGET_TOKENS = 500
-DEFAULT_CHUNK_OVERLAP_TOKENS = 80
+# Section-aware packing at ~200 tokens keeps short facts (names, contacts) from
+# being diluted inside large heterogeneous chunks.
+DEFAULT_CHUNK_TARGET_TOKENS = 200
+DEFAULT_CHUNK_OVERLAP_TOKENS = 30
 DEFAULT_EMBED_BATCH_SIZE = 16
+
+# Qwen3-Embedding query instruction, applied ONLY to Arabic queries (measured
+# to raise Arabic cosine scores without affecting English queries, which are
+# embedded bare). Set ARABIC_QUERY_INSTRUCTION="" to disable.
+DEFAULT_ARABIC_QUERY_INSTRUCTION = (
+    "Instruct: بالنظر إلى استعلام المستخدم، استرجع المقاطع ذات الصلة "
+    "التي تجيب عن الاستعلام\nQuery:"
+)
+
+# Summary-question coverage: cap the diverse excerpt set sent to the LLM.
+# Sized to fit comfortably in Ollama's default context window on CPU.
+DEFAULT_SUMMARY_MAX_CHUNKS = 6
+DEFAULT_SUMMARY_MAX_CHARS = 4500
 
 # Retrieval defaults
 DEFAULT_RETRIEVAL_TOP_K = 5
@@ -29,7 +44,9 @@ DEFAULT_MAX_RETRIEVAL_TOP_K = 20
 # Note: 0.35 is an initial conservative cosine-similarity floor; it must be evaluated
 # and tuned against real domain PDFs.
 DEFAULT_MIN_SIMILARITY_THRESHOLD = 0.35
-DEFAULT_OLLAMA_CHAT_TIMEOUT_SECONDS = 90.0
+# Multi-chunk grounded generations measure ~90-100s on the target CPU class,
+# so the previous 90s ceiling intermittently timed out legitimate answers.
+DEFAULT_OLLAMA_CHAT_TIMEOUT_SECONDS = 180.0
 DEFAULT_LLM_TEMPERATURE = 0.1
 DEFAULT_LLM_MAX_TOKENS = 512
 
@@ -72,6 +89,9 @@ class Settings:
     chunk_target_tokens: int = DEFAULT_CHUNK_TARGET_TOKENS
     chunk_overlap_tokens: int = DEFAULT_CHUNK_OVERLAP_TOKENS
     embed_batch_size: int = DEFAULT_EMBED_BATCH_SIZE
+    arabic_query_instruction: str = DEFAULT_ARABIC_QUERY_INSTRUCTION
+    summary_max_chunks: int = DEFAULT_SUMMARY_MAX_CHUNKS
+    summary_max_chars: int = DEFAULT_SUMMARY_MAX_CHARS
     default_retrieval_top_k: int = DEFAULT_RETRIEVAL_TOP_K
     max_retrieval_top_k: int = DEFAULT_MAX_RETRIEVAL_TOP_K
     min_similarity_threshold: float = DEFAULT_MIN_SIMILARITY_THRESHOLD
@@ -125,4 +145,13 @@ def get_settings() -> Settings:
         ),
         max_upload_bytes=_read_positive_int("MAX_UPLOAD_BYTES", DEFAULT_MAX_UPLOAD_BYTES),
         max_pdf_pages=_read_positive_int("MAX_PDF_PAGES", DEFAULT_MAX_PDF_PAGES),
+        arabic_query_instruction=os.getenv(
+            "ARABIC_QUERY_INSTRUCTION", DEFAULT_ARABIC_QUERY_INSTRUCTION
+        ).strip(),
+        summary_max_chunks=_read_positive_int(
+            "SUMMARY_MAX_CHUNKS", DEFAULT_SUMMARY_MAX_CHUNKS
+        ),
+        summary_max_chars=_read_positive_int(
+            "SUMMARY_MAX_CHARS", DEFAULT_SUMMARY_MAX_CHARS
+        ),
     )

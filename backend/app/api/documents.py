@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.core.config import get_settings
-from backend.app.services.chunker import chunk_document_pages
+from backend.app.services.chunker import chunk_document_pages, estimate_tokens
 from backend.app.services.document_store import DocumentChunk, DocumentStore
 from backend.app.services.embeddings import EmbeddingServiceError, generate_embeddings
 from backend.app.services.pdf_extractor import (
@@ -24,6 +24,28 @@ _READ_CHUNK_BYTES = 64 * 1024
 def _get_store(request: Request) -> DocumentStore:
     """Retrieve the in-memory document store attached to the app."""
     return request.app.state.document_store
+
+
+def _is_header_line(line: str) -> bool:
+    """True for short, punctuation-free lines that can form a document header."""
+    return (
+        0 < len(line.split()) <= 5
+        and estimate_tokens(line) <= 10
+        and not line.endswith((".", "!", "?", "؟", "؛"))
+        and ":" not in line
+    )
+
+
+def _document_context(filename: str, pages) -> str:
+    """Light retrieval context for the first chunk: extracted header if clear,
+    otherwise the filename title. Never replaces extracted text."""
+    if pages:
+        lines = [line.strip() for line in pages[0].text.splitlines() if line.strip()]
+        if len(lines) >= 2 and _is_header_line(lines[0]) and _is_header_line(lines[1]):
+            return " — ".join((lines[0], lines[1]))[:120]
+    stem = filename[:-4] if filename.lower().endswith(".pdf") else filename
+    title = " ".join(stem.replace("_", " ").replace("-", " ").split())
+    return title[:120]
 
 
 async def _read_upload_bounded(upload: UploadFile, max_bytes: int) -> bytes:
@@ -72,6 +94,7 @@ async def upload_document(
             extracted_doc.pages,
             target_tokens=settings.chunk_target_tokens,
             overlap_tokens=settings.chunk_overlap_tokens,
+            document_context=_document_context(filename, extracted_doc.pages),
         )
         vectors = await generate_embeddings(
             [chunk.text for chunk in text_chunks],
@@ -103,6 +126,7 @@ async def upload_document(
             text=chunk.text,
             estimated_tokens=chunk.estimated_tokens,
             embedding=vector,
+            section=chunk.section,
         )
         for chunk, vector in zip(text_chunks, vectors, strict=True)
     )

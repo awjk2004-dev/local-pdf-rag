@@ -54,7 +54,8 @@ Request flow:
    single active document.
 2. You ask a question → the question is embedded, chunks are ranked by
    cosine similarity, and only chunks scoring ≥ `MIN_SIMILARITY_THRESHOLD`
-   are kept.
+   are kept. (Summary questions instead use best-per-section coverage
+   within a size budget, so the whole document can be represented.)
 3. If nothing passes the threshold, the API returns
    `insufficient_information` without calling the LLM.
 4. Otherwise the kept chunks (treated as untrusted data, delimiters escaped)
@@ -167,8 +168,11 @@ values fall back to the defaults rather than crashing.
 | `LLM_MODEL` | `granite3.3:2b` | Generation model |
 | `EMBEDDING_MODEL` | `qwen3-embedding:0.6b` | Embedding model |
 | `MIN_SIMILARITY_THRESHOLD` | `0.35` | Minimum cosine score for a chunk to ground an answer |
-| `OLLAMA_CHAT_TIMEOUT_SECONDS` | `90` | Per-request chat timeout |
+| `OLLAMA_CHAT_TIMEOUT_SECONDS` | `180` | Per-request chat timeout |
 | `OLLAMA_EMBED_TIMEOUT_SECONDS` | `60` | Per-batch embedding timeout |
+| `ARABIC_QUERY_INSTRUCTION` | Arabic Qwen3 instruction prefix | Applied only to Arabic query embeddings; empty disables it |
+| `SUMMARY_MAX_CHUNKS` | `6` | Max excerpts used for summary-coverage answers |
+| `SUMMARY_MAX_CHARS` | `4500` | Max excerpt characters used for summary-coverage answers |
 | `MAX_UPLOAD_BYTES` | `10485760` (10 MB) | Upload size cap |
 | `MAX_PDF_PAGES` | `100` | Page-count cap |
 
@@ -244,7 +248,7 @@ call loads the model).
   from visual reading order.
 - **Approximate chunk sizing.** Token counts use a bilingual heuristic
   estimate (≈4 chars/token Latin, ≈2.2 Arabic), not the embedding model's
-  exact tokenizer — chunks are approximately, not exactly, 500 tokens.
+  exact tokenizer — section-aware chunks target approximately 200 tokens.
 - **Prompt-based grounding.** Anti-hallucination relies on the similarity
   threshold plus a strict prompt and an insufficient-information sentinel;
   there is no deterministic post-generation verification, so always check

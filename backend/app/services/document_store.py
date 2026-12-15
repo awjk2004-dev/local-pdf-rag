@@ -29,6 +29,7 @@ class DocumentChunk:
     text: str
     estimated_tokens: int
     embedding: tuple[float, ...]
+    section: str = ""
 
 
 @dataclass(frozen=True)

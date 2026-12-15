@@ -1,6 +1,7 @@
 """In-memory PDF validation and page-aware text extraction using PyMuPDF."""
 
 from pathlib import PurePosixPath, PureWindowsPath
+import re
 import uuid
 
 import pymupdf
@@ -16,6 +17,39 @@ class PdfValidationError(Exception):
         self.status_code = status_code
         self.error_code = error_code
         self.message = message
+
+
+_HEADING_GROUP_SPLIT_RE = re.compile(r"\s{2,}")
+
+
+def _collapse_letter_spaced_line(line: str) -> str:
+    """Collapse a letter-spaced heading line, e.g. 'C O N TA C T' -> 'CONTACT'.
+
+    Some PDFs render headings with tracking (extra space between letters), and
+    PyMuPDF preserves those spaces in extracted text. Only lines made almost
+    entirely of 1-2 character uppercase tokens are collapsed, grouped by the
+    wider gaps that separate words ('T E C H N I C A L   S K I L L S' ->
+    'TECHNICAL SKILLS'). Ordinary prose lines are returned unchanged.
+    """
+    stripped = line.strip()
+    if not stripped:
+        return line
+    tokens = stripped.split()
+    if len(tokens) < 3:
+        return line
+    if not all(tok.isalpha() and tok.isupper() and len(tok) <= 2 for tok in tokens):
+        return line
+    single_char = sum(1 for tok in tokens if len(tok) == 1)
+    if single_char < len(tokens) * 0.6 or sum(len(tok) for tok in tokens) < 4:
+        return line
+    groups = [group.replace(" ", "") for group in _HEADING_GROUP_SPLIT_RE.split(stripped)]
+    collapsed = " ".join(group for group in groups if group)
+    return collapsed if len(collapsed.replace(" ", "")) >= 4 else line
+
+
+def _normalize_page_text(text: str) -> str:
+    """Collapse letter-spaced heading lines while preserving line structure."""
+    return "\n".join(_collapse_letter_spaced_line(line) for line in text.split("\n"))
 
 
 def sanitize_filename(raw_filename: str | None) -> str:
@@ -108,7 +142,7 @@ def extract_pdf_document(
         for page_index in range(page_count):
             try:
                 page = pdf_doc.load_page(page_index)
-                text = page.get_text("text").strip()
+                text = _normalize_page_text(page.get_text("text").strip())
             except (pymupdf.FileDataError, RuntimeError, ValueError) as exc:
                 raise PdfValidationError(
                     status_code=400,

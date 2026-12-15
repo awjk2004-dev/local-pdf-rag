@@ -238,6 +238,69 @@ async def request_ollama_chat(
     return _parse_chat_payload(payload)
 
 
+_SUMMARY_EN_RE = re.compile(
+    r"summar|key points|main points|overview|tl;?dr|what is (this|the) document about"
+)
+_SUMMARY_AR_RE = re.compile(r"لخص|تلخيص|ملخص|نقاط رئيسيه|نقاط اساسيه|عرض عام|نبذه|باختصار")
+_ARABIC_NORMALIZE_TABLE = str.maketrans({"إ": "ا", "أ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"})
+
+
+def _is_summary_query(question: str) -> bool:
+    """Detect English/Arabic summarization intent in a question."""
+    lowered = question.lower()
+    if _SUMMARY_EN_RE.search(lowered):
+        return True
+    normalized = re.sub(r"[ً-ٰٟ]", "", lowered).translate(_ARABIC_NORMALIZE_TABLE)
+    return bool(_SUMMARY_AR_RE.search(normalized))
+
+
+def _select_summary_chunks(
+    ranked_chunks: Sequence[dict[str, Any]],
+    *,
+    max_chunks: int,
+    max_chars: int,
+) -> list[dict[str, Any]]:
+    """Pick a section-diverse subset of ranked chunks for summarization.
+
+    First pass takes the best chunk per section; second pass fills remaining
+    budget in rank order. Output preserves retrieval rank order.
+
+    Summary coverage is a representativeness criterion, not a relevance gate:
+    measured cosine scores for generic summary queries rarely reach the
+    factual-QA threshold on focused chunks (and less for Arabic), so applying
+    that gate here would make whole-document summaries impossible. The
+    threshold value itself is unchanged and still gates factual questions;
+    this selector only chooses among chunks of the very document the user
+    asked to summarize.
+    """
+    selected_ids: set[int] = set()
+    used_chars = 0
+
+    def try_add(chunk: dict[str, Any]) -> bool:
+        nonlocal used_chars
+        if id(chunk) in selected_ids or len(selected_ids) >= max_chunks:
+            return False
+        if selected_ids and used_chars + len(chunk["text"]) > max_chars:
+            return False
+        selected_ids.add(id(chunk))
+        used_chars += len(chunk["text"])
+        return True
+
+    seen_sections: set[str] = set()
+    for chunk in ranked_chunks:
+        section = (chunk.get("section") or "").strip()
+        key = section if section else f"__chunk_{chunk['chunk_index']}"
+        if key in seen_sections:
+            continue
+        if try_add(chunk):
+            seen_sections.add(key)
+
+    for chunk in ranked_chunks:
+        try_add(chunk)
+
+    return [chunk for chunk in ranked_chunks if id(chunk) in selected_ids]
+
+
 def _format_sources(chunks: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Convert retrieved chunk dicts into grounded citation entries."""
     return [
@@ -246,6 +309,7 @@ def _format_sources(chunks: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             "page_number": chunk["page_number"],
             "excerpt": chunk["text"],
             "similarity_score": chunk["similarity_score"],
+            "section": chunk.get("section", ""),
         }
         for chunk in chunks
     ]
@@ -264,21 +328,38 @@ async def generate_grounded_answer(
 ) -> dict[str, Any]:
     """Retrieve relevant chunks, enforce threshold, and generate a grounded answer."""
     response_lang = resolve_response_language(question, language)
+    summary_query = _is_summary_query(question)
+
+    # Summaries need breadth across sections, so widen retrieval when the
+    # caller did not pick an explicit top_k (factual questions keep the
+    # similarity gate; summaries use coverage selection below).
+    effective_top_k = top_k
+    if summary_query and top_k is None:
+        effective_top_k = settings.max_retrieval_top_k
 
     retrieval_payload = await retrieve_relevant_chunks(
         question=question,
         document_id=document_id,
         document=document,
         settings=settings,
-        top_k=top_k,
+        top_k=effective_top_k,
         client=embed_client,
     )
 
     retrieved = retrieval_payload["results"]
     threshold = settings.min_similarity_threshold
-    relevant_chunks = [
-        chunk for chunk in retrieved if chunk["similarity_score"] >= threshold
-    ]
+    if summary_query:
+        # Coverage mode: best chunk per section within budget (see
+        # _select_summary_chunks). Factual questions keep the threshold gate.
+        relevant_chunks = _select_summary_chunks(
+            retrieved,
+            max_chunks=settings.summary_max_chunks,
+            max_chars=settings.summary_max_chars,
+        )
+    else:
+        relevant_chunks = [
+            chunk for chunk in retrieved if chunk["similarity_score"] >= threshold
+        ]
 
     retrieval_meta = {
         "document_id": retrieval_payload["document_id"],
@@ -287,6 +368,7 @@ async def generate_grounded_answer(
         "total_chunks_searched": retrieval_payload["total_chunks_searched"],
         "chunks_above_threshold": len(relevant_chunks),
         "similarity_threshold": threshold,
+        "selection_mode": "summary_coverage" if summary_query else "threshold",
         "embedding_model": retrieval_payload["embedding_model"],
     }
 

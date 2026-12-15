@@ -29,6 +29,7 @@ class RetrievedChunk:
     page_number: int
     text: str
     similarity_score: float
+    section: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize retrieved chunk for API responses."""
@@ -37,6 +38,7 @@ class RetrievedChunk:
             "page_number": self.page_number,
             "text": self.text,
             "similarity_score": round(self.similarity_score, 6),
+            "section": self.section,
         }
 
 
@@ -133,11 +135,42 @@ def score_chunks(
                 page_number=chunk.page_number,
                 text=chunk.text,
                 similarity_score=similarity,
+                section=getattr(chunk, "section", "") or "",
             )
         )
 
     scored.sort(key=lambda item: (-item.similarity_score, item.chunk_index))
     return scored[:top_k]
+
+
+def _contains_arabic(text: str) -> bool:
+    """Return True if text contains any Arabic Unicode character."""
+    for ch in text:
+        code = ord(ch)
+        if (
+            0x0600 <= code <= 0x06FF
+            or 0x0750 <= code <= 0x077F
+            or 0x08A0 <= code <= 0x08FF
+            or 0xFB50 <= code <= 0xFDFF
+            or 0xFE70 <= code <= 0xFEFF
+        ):
+            return True
+    return False
+
+
+def _build_query_embed_text(question: str, settings: Settings) -> str:
+    """Text actually embedded for a query.
+
+    Arabic queries get the configured Qwen3 instruction prefix (measured to
+    raise Arabic cosine scores); English/other queries are embedded bare,
+    exactly as before. The original question is still echoed in responses.
+    """
+    cleaned = question.strip()
+    instruction = (getattr(settings, "arabic_query_instruction", "") or "").strip()
+    if instruction and _contains_arabic(cleaned):
+        separator = "" if instruction.endswith((" ", "\n")) else " "
+        return f"{instruction}{separator}{cleaned}"
+    return cleaned
 
 
 async def retrieve_relevant_chunks(
@@ -200,7 +233,9 @@ async def retrieve_relevant_chunks(
             message="The active document has no indexed chunks available for retrieval.",
         )
 
-    vectors = await generate_embeddings([cleaned_question], settings, client=client)
+    vectors = await generate_embeddings(
+        [_build_query_embed_text(cleaned_question, settings)], settings, client=client
+    )
     if len(vectors) != 1:
         raise RetrievalError(
             status_code=502,
