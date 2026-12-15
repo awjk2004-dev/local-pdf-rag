@@ -82,6 +82,10 @@ class Settings:
         default_factory=lambda: (
             "http://localhost:8000",
             "http://127.0.0.1:8000",
+            # Optional static dev server for the frontend (e.g. python -m http.server 5500).
+            # Primary run mode serves the frontend from this backend on port 8000 (see main.py).
+            "http://localhost:5500",
+            "http://127.0.0.1:5500",
         )
     )
 

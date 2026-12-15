@@ -13,19 +13,15 @@
       currentDocument: "Current Document",
       documents: "Documents",
       addPdf: "+ Add PDF",
-      ollamaStatusTitle: "Ollama: Visual Placeholder",
-      ollamaStatusDesc: "Not verified (frontend only)",
-      topbarStatusPlaceholder: "Ollama: Placeholder",
       noDocumentTitle: "No document selected",
-      demoBadge: "UI Demo",
+      localBadge: "Local",
       welcomeEyebrow: "Local-First PDF Question Answering",
       welcomeTitle: "Ask questions about your PDFs privately",
       welcomeDesc:
-        "Inspect documents, ask focused questions, and verify answers against page-level source citations. Designed for local execution with Ollama. Currently displaying frontend demonstration data.",
+        "Inspect documents, ask focused questions, and verify answers against page-level source citations. Designed for local execution with Ollama. Upload a PDF below to get started.",
       dropzoneTitle: "Drop a PDF file here, or choose from your device",
-      dropzoneHint: "PDF files only • Local browser preview (no upload to external servers)",
+      dropzoneHint: "PDF files only • Processed locally by your own backend and Ollama (max 10 MB)",
       selectPdfBtn: "Select PDF",
-      loadSampleBtn: "Load Sample Document (Demo)",
       cap1Title: "Local AI Architecture",
       cap1Text: "Built around Ollama with granite3.3:2b and qwen3-embedding:0.6b, with zero cloud dependencies.",
       cap2Title: "Inspectable Sources",
@@ -33,37 +29,53 @@
       cap3Title: "English & Arabic",
       cap3Text: "Clean LTR and RTL layouts tailored for clear reading in both English and Modern Standard Arabic.",
       noDocEmptyTitle: "No PDF uploaded",
-      noDocEmptyText: "Upload a PDF file or load the sample document to start asking questions.",
-      docsEmptyText: "No documents in this session yet. Add a PDF from above or drop one in the main panel.",
-      suggestedQuestionsLabel: "Try a sample question (Demo):",
+      noDocEmptyText: "Upload a PDF file to start asking questions.",
+      docsEmptyText: "No document is currently loaded on the local server. Add a PDF from above or drop one in the main panel.",
+      suggestedQuestionsLabel: "Try a suggested question:",
       inputLabel: "Ask a question about the current document",
       inputPlaceholderWithDoc: "Ask a question about the current PDF...",
-      inputPlaceholderNoDoc: "Upload a PDF or load the sample document first...",
+      inputPlaceholderNoDoc: "Upload a PDF first...",
       send: "Send",
       composerFootnote:
-        "Frontend demo only: answers and source citations are simulated locally. Backend & Ollama are not connected.",
+        "Answers are generated locally by Ollama, grounded only in the uploaded document.",
       youLabel: "You",
       assistantLabel: "Local PDF Assistant",
-      demoResponseTag: "Demo Response",
-      loadingText: "Searching document context and preparing demo answer...",
+      insufficientTag: "Insufficient information",
+      errorTag: "Error",
+      loadingText: "Searching the document and preparing a grounded answer...",
       sourcesHeading: "Answer Sources",
       pageLabel: "Page",
       inspectExcerpt: "Inspect excerpt",
       hideExcerpt: "Hide excerpt",
       invalidFileError: "Please select a valid PDF file (.pdf).",
-      needDocAlert: "Please upload a PDF or load the sample document before asking a question.",
-      demoUploadNote: "Browser preview (UI only)",
-      sampleDocBadge: "Sample Demo PDF",
+      needDocAlert: "Please upload a PDF before asking a question.",
+      indexedNote: "Indexed locally",
+      chunksSuffix: "chunks",
       removeDocLabel: "Remove document",
       openSidebarLabel: "Open sidebar",
       closeSidebarLabel: "Close sidebar",
       uploadPdfLabel: "Upload PDF",
       sendQuestionLabel: "Send question",
       pagesSuffix: "pages",
-      docReadySubtitleDemo:
-        "Sample demo document is active. Ask a question below or pick one of the sample prompts.",
       docReadySubtitleUploaded:
-        "File added to browser session (UI preview only). Backend extraction is not connected yet; you can still preview the chat and citation layout below.",
+        "This document is indexed on your local server. Ask a question below or pick the suggested prompt.",
+      uploadingText: "Uploading and indexing",
+      processingBusy: "Please wait for the current operation to finish.",
+      networkError: "Could not reach the local server. Make sure the backend is running on port 8000.",
+      requestFailedPrefix: "Request failed",
+      deleteFailed: "Could not remove the document from the server.",
+      statusCheckingTitle: "Ollama: Checking...",
+      statusCheckingDesc: "Connecting to the local server...",
+      statusOkTitle: "Ollama: Connected",
+      statusOkDesc: "Local models are available",
+      statusDegradedTitle: "Ollama: Degraded",
+      statusDegradedDesc: "Some local models are unavailable",
+      statusUnreachableTitle: "Server unreachable",
+      statusUnreachableDesc: "Start the backend on port 8000, then reload the page.",
+      topbarChecking: "Ollama: Checking...",
+      topbarOk: "Ollama: Connected",
+      topbarDegraded: "Ollama: Degraded",
+      topbarUnreachable: "Server unreachable",
     },
     ar: {
       pageTitle: "مساعد PDF المحلي",
@@ -73,19 +85,15 @@
       currentDocument: "المستند الحالي",
       documents: "المستندات",
       addPdf: "+ إضافة PDF",
-      ollamaStatusTitle: "Ollama: عنصر واجهة تجريبي",
-      ollamaStatusDesc: "غير متصل (الواجهة فقط دون تحقق)",
-      topbarStatusPlaceholder: "Ollama: عرض تجريبي فقط",
       noDocumentTitle: "لم يتم تحديد أي مستند",
-      demoBadge: "واجهة تجريبية",
+      localBadge: "محلي",
       welcomeEyebrow: "إجابة الأسئلة من ملفات PDF محلياً",
       welcomeTitle: "اطرح أسئلتك حول مستندات PDF بخصوصية تامة",
       welcomeDesc:
-        "استعرض مستنداتك، واطرح أسئلة محددة، وتحقق من الإجابات عبر مراجع الصفحات. صُمم التطبيق للعمل محلياً عبر Ollama، ويعرض حالياً بيانات تجريبية على مستوى الواجهة فقط.",
+        "استعرض مستنداتك، واطرح أسئلة محددة، وتحقق من الإجابات عبر مراجع الصفحات. صُمم التطبيق للعمل محلياً عبر Ollama. حمّل ملف PDF أدناه للبدء.",
       dropzoneTitle: "اسحب ملف PDF وأفلته هنا، أو اختر ملفاً من جهازك",
-      dropzoneHint: "ملفات PDF فقط • معاينة محلية في المتصفح دون إرسال إلى أي خادم",
+      dropzoneHint: "ملفات PDF فقط • يُعالج محلياً عبر خادمك الخلفي وOllama (بحد أقصى 10 ميغابايت)",
       selectPdfBtn: "اختيار ملف PDF",
-      loadSampleBtn: "تحميل مستند تجريبي (عرض)",
       cap1Title: "بنية ذكاء اصطناعي محلية",
       cap1Text: "مصمم للعمل عبر Ollama ونموذجي granite3.3:2b وqwen3-embedding:0.6b دون أي اعتماد على السحابة.",
       cap2Title: "مصادر قابلة للمعاينة",
@@ -93,223 +101,138 @@
       cap3Title: "العربية والإنجليزية",
       cap3Text: "تخطيط متكامل من اليمين إلى اليسار (RTL) ومن اليسار إلى اليمين (LTR) لقراءة واضحة ومريحة.",
       noDocEmptyTitle: "لم يتم تحميل أي مستند",
-      noDocEmptyText: "قم بتحميل ملف PDF أو استخدم المستند التجريبي للبدء في طرح الأسئلة.",
-      docsEmptyText: "لا توجد مستندات في هذه الجلسة بعد. أضف ملف PDF من هنا أو من منطقة الإفلات.",
-      suggestedQuestionsLabel: "جرّب أحد الأسئلة المقترحة (عرض تجريبي):",
+      noDocEmptyText: "قم بتحميل ملف PDF للبدء في طرح الأسئلة.",
+      docsEmptyText: "لا يوجد مستند محمّل حالياً على الخادم المحلي. أضف ملف PDF من هنا أو من منطقة الإفلات.",
+      suggestedQuestionsLabel: "جرّب أحد الأسئلة المقترحة:",
       inputLabel: "اطرح سؤالاً حول المستند الحالي",
       inputPlaceholderWithDoc: "اطرح سؤالاً حول المستند الحالي...",
-      inputPlaceholderNoDoc: "قم بتحميل ملف PDF أو اختيار المستند التجريبي أولاً...",
+      inputPlaceholderNoDoc: "حمّل ملف PDF أولاً...",
       send: "إرسال",
       composerFootnote:
-        "عرض تجريبي للواجهة فقط: الإجابات والمصادر المعروضة بيانات محاكاة محلية، والخادم الخلفي وOllama غير متصلين.",
+        "تُولّد الإجابات محلياً عبر Ollama، مستندة فقط إلى المستند المحمّل.",
       youLabel: "أنت",
       assistantLabel: "مساعد PDF المحلي",
-      demoResponseTag: "إجابة تجريبية",
-      loadingText: "جارٍ البحث في سياق المستند وصياغة إجابة تجريبية...",
+      insufficientTag: "معلومات غير كافية",
+      errorTag: "خطأ",
+      loadingText: "جارٍ البحث في المستند وصياغة إجابة مستندة إلى المصادر...",
       sourcesHeading: "المصادر المرجعية",
       pageLabel: "صفحة",
       inspectExcerpt: "معاينة المقتطف",
       hideExcerpt: "إخفاء المقتطف",
       invalidFileError: "يرجى اختيار ملف بصيغة PDF صالحة (.pdf).",
-      needDocAlert: "يرجى تحميل ملف PDF أو استخدام المستند التجريبي قبل إرسال سؤال.",
-      demoUploadNote: "معاينة محلية (واجهة فقط)",
-      sampleDocBadge: "مستند تجريبي",
+      needDocAlert: "يرجى تحميل ملف PDF قبل إرسال سؤال.",
+      indexedNote: "تمت فهرسته محلياً",
+      chunksSuffix: "مقاطع",
       removeDocLabel: "إزالة المستند",
       openSidebarLabel: "فتح القائمة الجانبية",
       closeSidebarLabel: "إغلاق القائمة الجانبية",
       uploadPdfLabel: "تحميل ملف PDF",
       sendQuestionLabel: "إرسال السؤال",
       pagesSuffix: "صفحة",
-      docReadySubtitleDemo:
-        "المستند التجريبي نشط الآن. اطرح سؤالاً أدناه أو اختر أحد الأسئلة المقترحة.",
       docReadySubtitleUploaded:
-        "تمت إضافة الملف إلى جلسة المتصفح (معاينة واجهة فقط). لم يتم ربط استخراج النصوص بعد، ويمكنك معاينة شكل المحادثة والمصادر أدناه.",
+        "تمت فهرسة هذا المستند على خادمك المحلي. اطرح سؤالاً أدناه أو اختر السؤال المقترح.",
+      uploadingText: "جارٍ تحميل الملف وفهرسته",
+      processingBusy: "يرجى الانتظار حتى تنتهي العملية الحالية.",
+      networkError: "تعذر الوصول إلى الخادم المحلي. تأكد أن الخادم الخلفي يعمل على المنفذ 8000.",
+      requestFailedPrefix: "فشل الطلب",
+      deleteFailed: "تعذر إزالة المستند من الخادم.",
+      statusCheckingTitle: "Ollama: جارٍ التحقق...",
+      statusCheckingDesc: "جارٍ الاتصال بالخادم المحلي...",
+      statusOkTitle: "Ollama: متصل",
+      statusOkDesc: "النماذج المحلية متاحة",
+      statusDegradedTitle: "Ollama: أداء ناقص",
+      statusDegradedDesc: "بعض النماذج المحلية غير متاحة",
+      statusUnreachableTitle: "الخادم غير متاح",
+      statusUnreachableDesc: "شغّل الخادم الخلفي على المنفذ 8000 ثم أعد تحميل الصفحة.",
+      topbarChecking: "Ollama: جارٍ التحقق...",
+      topbarOk: "Ollama: متصل",
+      topbarDegraded: "Ollama: أداء ناقص",
+      topbarUnreachable: "الخادم غير متاح",
     },
   };
 
   /* ========================================================================
-     2. Sample Demo Document & Simulated Knowledge Entries
+     2. Backend API Client
      ======================================================================== */
-  const SAMPLE_DOC_ID = "sample-local-rag-guide";
+  // Primary run mode: this page is served by the backend itself on port 8000,
+  // so API calls are same-origin (empty base). From any other local origin
+  // (e.g. a static dev server on port 5500) calls go to the backend absolute
+  // URL; the backend CORS settings explicitly allow those local dev origins.
+  const API_BASE = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
 
-  const SAMPLE_DOCUMENT = {
-    id: SAMPLE_DOC_ID,
-    name: "local_rag_architecture_guide.pdf",
-    sizeLabel: "420 KB",
-    pageCount: 12,
-    isSample: true,
-  };
+  class ApiError extends Error {
+    constructor(message, status, errorCode) {
+      super(message);
+      this.name = "ApiError";
+      this.status = status || 0;
+      this.errorCode = errorCode || null;
+    }
+  }
 
-  const SAMPLE_QA = {
-    en: {
-      suggestions: [
-        "Which local models does the application use?",
-        "How are source citations presented to the user?",
-        "Does this system require cloud API keys?",
-      ],
-      topics: [
-        {
-          keywords: ["model", "granite", "qwen", "ollama", "embedding", "llm"],
-          answer: [
-            "According to the architecture specification in the sample document, the system runs entirely on local AI models served through Ollama:",
-            "• Language Model (LLM): granite3.3:2b for grounded answer synthesis.",
-            "• Embedding Model: qwen3-embedding:0.6b for indexing and retrieving relevant PDF chunks.",
-          ],
-          sources: [
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 3,
-              excerpt:
-                "Section 2.1 — Local Runtime Stack: Inference is executed locally via Ollama using granite3.3:2b for generation and qwen3-embedding:0.6b for dense vector retrieval.",
-            },
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 5,
-              excerpt:
-                "Chunk embeddings generated by qwen3-embedding:0.6b are queried prior to prompting granite3.3:2b with the retrieved page contexts.",
-            },
-          ],
-        },
-        {
-          keywords: ["source", "citation", "page", "reference", "inspect"],
-          answer: [
-            "Answer grounding relies on structured page-level citations displayed directly beneath each assistant response.",
-            "Each source entry includes the PDF filename, the exact page number, and an inspectable text excerpt so the user can verify the statement before trusting it.",
-          ],
-          sources: [
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 8,
-              excerpt:
-                "Section 4.3 — Citation Verification: Every response must expose a dedicated sources block listing the originating document filename and 1-based page index.",
-            },
-          ],
-        },
-        {
-          keywords: ["cloud", "api", "key", "private", "privacy", "offline", "local"],
-          answer: [
-            "No cloud AI services or external API keys are required. All document parsing, vector search, and model inference are designed to stay on the user's machine.",
-          ],
-          sources: [
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 2,
-              excerpt:
-                "Core Principle — Local-First Privacy: Documents never leave the local workstation; no external LLM endpoints or commercial API keys are configured.",
-            },
-          ],
-        },
-      ],
-      fallbackAnswer: [
-        "This is a frontend demonstration response for your question using the sample PDF.",
-        "Once the FastAPI backend and Ollama RAG pipeline are connected, answers will be synthesized directly from the retrieved passages of your document.",
-      ],
-      fallbackSources: [
-        {
-          filename: "local_rag_architecture_guide.pdf",
-          page: 1,
-          excerpt:
-            "Overview — Local PDF Assistant enables private question answering over PDF files with verifiable page-level references.",
-        },
-        {
-          filename: "local_rag_architecture_guide.pdf",
-          page: 4,
-          excerpt:
-            "Retrieval Pipeline — Incoming questions are embedded locally and matched against indexed PDF page segments.",
-        },
-      ],
-    },
-    ar: {
-      suggestions: [
-        "ما النماذج المحلية التي يعتمد عليها التطبيق؟",
-        "كيف يتم عرض المصادر المرجعية أسفل الإجابات؟",
-        "هل يتطلب النظام مفاتيح API سحابية؟",
-      ],
-      topics: [
-        {
-          keywords: ["نموذج", "نماذج", "granite", "qwen", "ollama", "تضمين", "محلية"],
-          answer: [
-            "وفقاً لمواصفات البنية المذكورة في المستند التجريبي، يعتمد التطبيق بالكامل على نماذج ذكاء اصطناعي محلية تعمل عبر Ollama:",
-            "• النموذج اللغوي (LLM): granite3.3:2b لصياغة الإجابات المستندة إلى السياق.",
-            "• نموذج التضمين (Embedding): qwen3-embedding:0.6b لفهرسة مقاطع PDF واسترجاعها.",
-          ],
-          sources: [
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 3,
-              excerpt:
-                "القسم 2.1 — بيئة التشغيل المحلية: يتم تنفيذ الاستدلال محلياً عبر Ollama باستخدام granite3.3:2b لتوليد الإجابات وqwen3-embedding:0.6b للبحث الدلالي.",
-            },
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 5,
-              excerpt:
-                "تُستخدم متجهات النصوص المولدة عبر qwen3-embedding:0.6b لاسترجاع المقاطع الأكثر صلة قبل تمريرها إلى granite3.3:2b.",
-            },
-          ],
-        },
-        {
-          keywords: ["مصدر", "مصادر", "مرجع", "صفحة", "توثيق", "معاينة"],
-          answer: [
-            "تُعرض المصادر المرجعية في قسم مخصص أسفل كل إجابة للمساعد لتسهيل التحقق من المعلومة.",
-            "يتضمن كل مرجع اسم ملف PDF ورقم الصفحة، مع إمكانية فتح المقتطف النصي ومعاينته مباشرة.",
-          ],
-          sources: [
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 8,
-              excerpt:
-                "القسم 4.3 — التحقق من المصادر: يجب أن تتضمن كل إجابة قسماً واضحاً للمراجع يذكر اسم الملف ورقم الصفحة الدقيقة.",
-            },
-          ],
-        },
-        {
-          keywords: ["سحابة", "سحابية", "مفتاح", "مفاتيح", "api", "خصوصية", "محلي", "اتصال"],
-          answer: [
-            "لا يتطلب النظام أي خدمات ذكاء اصطناعي سحابية أو مفاتيح API خارجية؛ إذ صُممت جميع خطوات معالجة الملفات والاسترجاع والاستدلال لتعمل محلياً على جهاز المستخدم.",
-          ],
-          sources: [
-            {
-              filename: "local_rag_architecture_guide.pdf",
-              page: 2,
-              excerpt:
-                "المبدأ الأساسي — الخصوصية المحلية: لا تغادر المستندات جهاز المستخدم مطلقاً، ولا يعتمد التطبيق على أي واجهات برمجة سحابية.",
-            },
-          ],
-        },
-      ],
-      fallbackAnswer: [
-        "هذه إجابة تجريبية على مستوى الواجهة فقط بالاعتماد على المستند التجريبي.",
-        "عند ربط الواجهة لاحقاً بالخادم الخلفي (FastAPI) وخدمة Ollama، سيتم توليد الإجابات مباشرة من نصوص المستند المسترجعة.",
-      ],
-      fallbackSources: [
-        {
-          filename: "local_rag_architecture_guide.pdf",
-          page: 1,
-          excerpt:
-            "نظرة عامة — يتيح مساعد PDF المحلي طرح الأسئلة حول ملفات PDF بخصوصية كاملة مع توثيق أرقام الصفحات.",
-        },
-        {
-          filename: "local_rag_architecture_guide.pdf",
-          page: 4,
-          excerpt:
-            "مسار الاسترجاع — يتم تحويل السؤال محلياً ومطابقته مع مقاطع صفحات المستند المفهرسة.",
-        },
-      ],
-    },
-  };
+  function extractErrorMessage(body, status) {
+    // FastAPI error shapes: {detail:{error_code,message}}, {detail:[{msg}]}, or {detail:"..."}
+    if (body && typeof body === "object") {
+      const detail = body.detail;
+      if (detail && typeof detail === "object" && !Array.isArray(detail) && detail.message) {
+        return { message: String(detail.message), errorCode: detail.error_code || null };
+      }
+      if (Array.isArray(detail) && detail.length) {
+        return {
+          message: detail.map((item) => (item && item.msg) || String(item)).join("; "),
+          errorCode: "VALIDATION_ERROR",
+        };
+      }
+      if (typeof detail === "string" && detail) {
+        return { message: detail, errorCode: null };
+      }
+    }
+    return { message: `${t("requestFailedPrefix")} (HTTP ${status})`, errorCode: null };
+  }
+
+  async function requestJson(path, options) {
+    let response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, options || {});
+    } catch (err) {
+      if (err && err.name === "AbortError") throw err;
+      throw new ApiError(t("networkError"), 0, "NETWORK_ERROR");
+    }
+    let body = null;
+    try {
+      body = await response.json();
+    } catch (err) {
+      body = null;
+    }
+    if (!response.ok) {
+      const info = extractErrorMessage(body, response.status);
+      throw new ApiError(info.message, response.status, info.errorCode);
+    }
+    if (body === null) {
+      throw new ApiError(
+        `${t("requestFailedPrefix")} (HTTP ${response.status})`,
+        response.status,
+        "INVALID_RESPONSE"
+      );
+    }
+    return body;
+  }
 
   /* ========================================================================
      3. Application State
      ======================================================================== */
   const state = {
     lang: "en",
+    // The backend keeps exactly one active document in memory; this list
+    // mirrors that reality (at most the backend-active document).
     documents: [],
     activeDocId: null,
     // Map of docId -> array of message objects
     conversations: {},
     isGenerating: false,
-    pendingTimerId: null,
+    isUploading: false,
+    activeRequestController: null,
+    health: null,
+    healthState: "checking", // checking | ok | degraded | unreachable
   };
 
   /* ========================================================================
@@ -338,7 +261,13 @@
     pdfDropzone: document.getElementById("pdfDropzone"),
     pdfFileInput: document.getElementById("pdfFileInput"),
     browsePdfBtn: document.getElementById("browsePdfBtn"),
-    loadSampleBtn: document.getElementById("loadSampleBtn"),
+    sidebarStatusDot: document.getElementById("sidebarStatusDot"),
+    statusTitle: document.getElementById("statusTitle"),
+    statusDesc: document.getElementById("statusDesc"),
+    topbarStatusDot: document.getElementById("topbarStatusDot"),
+    topbarStatusText: document.getElementById("topbarStatusText"),
+    modelTagLlm: document.getElementById("modelTagLlm"),
+    modelTagEmbedding: document.getElementById("modelTagEmbedding"),
     dropzoneError: document.getElementById("dropzoneError"),
     composerAlert: document.getElementById("composerAlert"),
     composerForm: document.getElementById("composerForm"),
@@ -478,7 +407,7 @@
   }
 
   /* ========================================================================
-     7. Document Management (Frontend Session Demo)
+     7. Document Management (Backend-backed, single active document)
      ======================================================================== */
   function clearDropzoneError() {
     dom.dropzoneError.hidden = true;
@@ -500,9 +429,58 @@
     dom.composerAlert.hidden = false;
   }
 
-  function addPdfFiles(fileList) {
+  function setUploadingUi(isUploading) {
+    state.isUploading = isUploading;
+    dom.browsePdfBtn.disabled = isUploading;
+    dom.sidebarUploadBtn.disabled = isUploading;
+    dom.composerAttachBtn.disabled = isUploading;
+    dom.pdfDropzone.classList.toggle("is-busy", isUploading);
+    updateComposerState();
+  }
+
+  function docFromUploadResponse(data, fallbackFile) {
+    return {
+      id: data.document_id,
+      name: data.filename,
+      sizeBytes: data.size_bytes,
+      sizeLabel: formatFileSize(data.size_bytes),
+      pageCount: data.page_count || null,
+      chunkCount: data.chunk_count || null,
+    };
+  }
+
+  function docFromHealthMetadata(metadata) {
+    return {
+      id: metadata.document_id,
+      name: metadata.filename,
+      sizeBytes: metadata.size_bytes,
+      sizeLabel: formatFileSize(metadata.size_bytes),
+      pageCount: metadata.page_count || null,
+      chunkCount: metadata.chunk_count || null,
+    };
+  }
+
+  // Reflect the backend's single active document in the UI list.
+  function syncActiveDocument(metadata) {
+    if (!metadata || !metadata.document_id) {
+      return;
+    }
+    const incoming = docFromHealthMetadata(metadata);
+    const existing = state.documents.find((d) => d.id === incoming.id);
+    if (existing) {
+      Object.assign(existing, incoming);
+    } else {
+      // Backend active document changed outside this upload (e.g. new session):
+      // it replaces whatever was shown, matching backend behavior.
+      state.documents = [incoming];
+      state.conversations = { [incoming.id]: [] };
+      state.activeDocId = incoming.id;
+    }
+    renderAll();
+  }
+
+  async function addPdfFiles(fileList) {
     clearDropzoneError();
-    clearComposerAlert();
 
     const files = Array.from(fileList || []);
     if (!files.length) return;
@@ -513,33 +491,47 @@
 
     if (!isPdf) {
       showDropzoneError(t("invalidFileError"));
+      showComposerAlert(t("invalidFileError"));
       return;
     }
 
-    const docId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const newDoc = {
-      id: docId,
-      name: file.name,
-      sizeLabel: formatFileSize(file.size),
-      pageCount: null,
-      isSample: false,
-    };
-
-    state.documents.unshift(newDoc);
-    state.conversations[docId] = [];
-    selectDocument(docId);
-  }
-
-  function loadSampleDocument() {
-    clearDropzoneError();
-    clearComposerAlert();
-
-    const existing = state.documents.find((d) => d.id === SAMPLE_DOC_ID);
-    if (!existing) {
-      state.documents.unshift({ ...SAMPLE_DOCUMENT });
-      state.conversations[SAMPLE_DOC_ID] = [];
+    if (state.isUploading || state.isGenerating) {
+      showComposerAlert(t("processingBusy"));
+      return;
     }
-    selectDocument(SAMPLE_DOC_ID);
+
+    cancelPendingGeneration();
+    setUploadingUi(true);
+    showComposerAlert(`${t("uploadingText")}: ${file.name}`);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const data = await requestJson("/api/documents/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const newDoc = docFromUploadResponse(data, file);
+      // Backend replaces its single active document on upload; mirror that.
+      state.documents = [newDoc];
+      state.conversations = { [newDoc.id]: [] };
+      state.activeDocId = newDoc.id;
+      clearComposerAlert();
+      clearDropzoneError();
+      closeMobileSidebar();
+      renderAll();
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      const message =
+        err instanceof ApiError ? err.message : (err && err.message) || t("networkError");
+      showComposerAlert(message);
+      showDropzoneError(message);
+      refreshHealth(false);
+    } finally {
+      setUploadingUi(false);
+      if (!state.isUploading) renderAll();
+    }
   }
 
   function selectDocument(docId) {
@@ -550,17 +542,35 @@
     renderAll();
   }
 
-  function removeDocument(docId) {
-    if (state.activeDocId === docId) {
-      cancelPendingGeneration();
+  async function removeDocument(docId) {
+    if (state.isUploading || state.isGenerating) {
+      showComposerAlert(t("processingBusy"));
+      return;
     }
+    cancelPendingGeneration();
+
+    try {
+      // Backend only exposes deletion of its single active document.
+      await requestJson("/api/documents/current", { method: "DELETE" });
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      showComposerAlert(
+        err instanceof ApiError && err.errorCode === "NETWORK_ERROR"
+          ? t("networkError")
+          : t("deleteFailed")
+      );
+      refreshHealth(false);
+      return;
+    }
+
     state.documents = state.documents.filter((d) => d.id !== docId);
     delete state.conversations[docId];
-
     if (state.activeDocId === docId) {
-      state.activeDocId = state.documents.length ? state.documents[0].id : null;
+      state.activeDocId = null;
     }
+    clearComposerAlert();
     renderAll();
+    refreshHealth(false);
   }
 
   function startNewConversation() {
@@ -577,64 +587,12 @@
   }
 
   /* ========================================================================
-     8. Demo Question Answering & Source Simulation
+     8. Grounded Question Answering via POST /api/chat/ask
      ======================================================================== */
-  function buildDemoResponse(doc, questionText) {
-    const langPack = SAMPLE_QA[state.lang];
-
-    if (!doc.isSample) {
-      // Honest frontend UI demonstration for user-selected local files
-      const answerParagraphs =
-        state.lang === "ar"
-          ? [
-              `هذا عرض تجريبي للواجهة للملف "${doc.name}". لم يتم ربط استخراج نصوص PDF أو خدمة Ollama بعد.`,
-              "يُظهر القسم الموجود أدناه كيف ستظهر المصادر المرجعية مع اسم الملف ورقم الصفحة فور تشغيل المسار الخلفي.",
-            ]
-          : [
-              `This is a frontend UI preview for "${doc.name}". PDF text extraction and the Ollama RAG pipeline are not connected in this task.`,
-              "The citation block below demonstrates how page-level references will appear once the backend is integrated.",
-            ];
-
-      const excerptText =
-        state.lang === "ar"
-          ? `مقتطف تجريبي للمعاينة من الملف (${doc.name}) — سيتم استبداله بالنص المستخرج فعلياً عند ربط الواجهة بالخادم الخلفي.`
-          : `Placeholder citation excerpt for "${doc.name}" — actual extracted passage text will appear here once backend RAG is connected.`;
-
-      return {
-        paragraphs: answerParagraphs,
-        sources: [
-          {
-            filename: doc.name,
-            page: 1,
-            excerpt: excerptText,
-          },
-        ],
-      };
-    }
-
-    // Match sample document topics
-    const normalized = questionText.toLowerCase();
-    const matched = langPack.topics.find((topic) =>
-      topic.keywords.some((kw) => normalized.includes(kw.toLowerCase()))
-    );
-
-    if (matched) {
-      return {
-        paragraphs: matched.answer,
-        sources: matched.sources,
-      };
-    }
-
-    return {
-      paragraphs: langPack.fallbackAnswer,
-      sources: langPack.fallbackSources,
-    };
-  }
-
   function cancelPendingGeneration() {
-    if (state.pendingTimerId !== null) {
-      clearTimeout(state.pendingTimerId);
-      state.pendingTimerId = null;
+    if (state.activeRequestController) {
+      state.activeRequestController.abort();
+      state.activeRequestController = null;
     }
     state.isGenerating = false;
 
@@ -646,9 +604,28 @@
     }
   }
 
-  function submitQuestion(rawText) {
+  function splitAnswerParagraphs(answerText) {
+    return String(answerText || "")
+      .split(/\n{2,}/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  function mapChatSources(data, activeDoc) {
+    const filename =
+      (data.retrieval && data.retrieval.filename) || activeDoc.name || "";
+    if (!Array.isArray(data.sources)) return [];
+    return data.sources.map((src) => ({
+      filename,
+      page: src.page_number,
+      excerpt: src.excerpt,
+      chunkIndex: src.chunk_index,
+    }));
+  }
+
+  async function submitQuestion(rawText) {
     const text = (rawText || "").trim();
-    if (!text || state.isGenerating) return;
+    if (!text || state.isGenerating || state.isUploading) return;
 
     const activeDoc = getActiveDoc();
     if (!activeDoc) {
@@ -680,37 +657,134 @@
     updateComposerState();
     scrollConversationToBottom();
 
-    state.pendingTimerId = setTimeout(() => {
-      state.pendingTimerId = null;
+    const controller = new AbortController();
+    state.activeRequestController = controller;
+
+    const replaceLoadingMessage = (assistantMsg) => {
       const docMessages = state.conversations[targetDocId];
-      if (!docMessages) {
-        state.isGenerating = false;
-        updateComposerState();
-        return;
-      }
-
+      if (!docMessages) return;
       const idx = docMessages.findIndex((m) => m.id === loadingId);
-      const demoReply = buildDemoResponse(activeDoc, text);
-
-      const assistantMsg = {
-        id: loadingId,
-        role: "assistant",
-        isLoading: false,
-        paragraphs: demoReply.paragraphs,
-        sources: demoReply.sources,
-      };
-
       if (idx !== -1) {
         docMessages[idx] = assistantMsg;
       } else {
         docMessages.push(assistantMsg);
       }
+    };
 
+    try {
+      // Language is intentionally not forced: the backend answers in the
+      // language of the question (Arabic questions get Arabic answers).
+      const data = await requestJson("/api/chat/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text, document_id: targetDocId }),
+        signal: controller.signal,
+      });
+
+      const isInsufficient = data.status === "insufficient_information";
+      replaceLoadingMessage({
+        id: loadingId,
+        role: "assistant",
+        isLoading: false,
+        status: data.status,
+        tagText: isInsufficient ? t("insufficientTag") : null,
+        paragraphs: splitAnswerParagraphs(data.answer),
+        sources: isInsufficient ? [] : mapChatSources(data, activeDoc),
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        // Cancelled by document switch / new conversation: loading bubble
+        // was already removed by cancelPendingGeneration().
+        return;
+      }
+      const message =
+        err instanceof ApiError ? err.message : (err && err.message) || t("networkError");
+      replaceLoadingMessage({
+        id: loadingId,
+        role: "assistant",
+        isLoading: false,
+        isError: true,
+        tagText: t("errorTag"),
+        paragraphs: [message],
+        sources: [],
+      });
+      if (err instanceof ApiError && err.status >= 400) {
+        // Reconcile status/document list (e.g. Ollama down, stale document).
+        refreshHealth(err.errorCode === "DOCUMENT_NOT_FOUND" || err.errorCode === "NO_ACTIVE_DOCUMENT");
+      }
+    } finally {
+      if (state.activeRequestController === controller) {
+        state.activeRequestController = null;
+      }
       state.isGenerating = false;
-      renderMainArea();
+      if (state.conversations[targetDocId]) {
+        renderMainArea();
+        scrollConversationToBottom();
+      }
       updateComposerState();
-      scrollConversationToBottom();
-    }, 650);
+    }
+  }
+
+  /* ========================================================================
+     8b. Server & Ollama Health Status
+     ======================================================================== */
+  function renderHealthStatus() {
+    const health = state.health;
+    let dotClass = "";
+    let titleKey = "statusCheckingTitle";
+    let descKey = "statusCheckingDesc";
+    let topbarKey = "topbarChecking";
+    let descText = null;
+
+    if (state.healthState === "ok" && health) {
+      dotClass = "is-ok";
+      titleKey = "statusOkTitle";
+      descKey = "statusOkDesc";
+      topbarKey = "topbarOk";
+    } else if (state.healthState === "degraded" && health) {
+      dotClass = "is-degraded";
+      titleKey = "statusDegradedTitle";
+      descKey = "statusDegradedDesc";
+      topbarKey = "topbarDegraded";
+      descText = health.detail || null;
+    } else if (state.healthState === "unreachable") {
+      dotClass = "is-error";
+      titleKey = "statusUnreachableTitle";
+      descKey = "statusUnreachableDesc";
+      topbarKey = "topbarUnreachable";
+    }
+
+    [dom.sidebarStatusDot, dom.topbarStatusDot].forEach((dot) => {
+      if (!dot) return;
+      dot.classList.remove("is-ok", "is-degraded", "is-error");
+      if (dotClass) dot.classList.add(dotClass);
+    });
+    if (dom.statusTitle) dom.statusTitle.textContent = t(titleKey);
+    if (dom.statusDesc) dom.statusDesc.textContent = descText || t(descKey);
+    if (dom.topbarStatusText) dom.topbarStatusText.textContent = t(topbarKey);
+
+    if (health && health.models) {
+      if (dom.modelTagLlm && health.models.llm) dom.modelTagLlm.textContent = health.models.llm;
+      if (dom.modelTagEmbedding && health.models.embedding) {
+        dom.modelTagEmbedding.textContent = health.models.embedding;
+      }
+    }
+  }
+
+  async function refreshHealth(syncDocument) {
+    try {
+      const data = await requestJson("/api/health");
+      state.health = data;
+      state.healthState = data.status === "ok" ? "ok" : "degraded";
+      renderHealthStatus();
+      if (syncDocument !== false && data.active_document) {
+        syncActiveDocument(data.active_document);
+      }
+    } catch (err) {
+      state.health = null;
+      state.healthState = "unreachable";
+      renderHealthStatus();
+    }
   }
 
   /* ========================================================================
@@ -737,7 +811,10 @@
     if (activeDoc.pageCount) {
       metaParts.push(`${activeDoc.pageCount} ${t("pagesSuffix")}`);
     }
-    metaParts.push(activeDoc.isSample ? t("sampleDocBadge") : t("demoUploadNote"));
+    if (activeDoc.chunkCount) {
+      metaParts.push(`${activeDoc.chunkCount} ${t("chunksSuffix")}`);
+    }
+    metaParts.push(t("indexedNote"));
 
     const card = createEl("div", { className: "current-doc-card" }, [
       createEl("div", { className: "current-doc-row" }, [
@@ -770,9 +847,11 @@
         attrs: { role: "listitem" },
       });
 
-      const subLabel = doc.isSample
-        ? `${doc.sizeLabel} • ${t("sampleDocBadge")}`
-        : doc.sizeLabel;
+      const subParts = [doc.sizeLabel];
+      if (doc.pageCount) {
+        subParts.push(`${doc.pageCount} ${t("pagesSuffix")}`);
+      }
+      const subLabel = subParts.join(" • ");
 
       const selectBtn = createEl(
         "button",
@@ -871,11 +950,19 @@
     }
 
     const avatar = createEl("span", { className: "assistant-avatar" }, [getFileIcon(13)]);
-    const roleHeader = createEl("div", { className: "message-role-label" }, [
+    const roleHeaderChildren = [
       avatar,
       createEl("span", { text: t("assistantLabel") }),
-      createEl("span", { className: "message-demo-tag", text: t("demoResponseTag") }),
-    ]);
+    ];
+    if (msg.tagText) {
+      roleHeaderChildren.push(
+        createEl("span", {
+          className: `message-demo-tag${msg.isError ? " is-error" : ""}`,
+          text: msg.tagText,
+        })
+      );
+    }
+    const roleHeader = createEl("div", { className: "message-role-label" }, roleHeaderChildren);
 
     const card = createEl("div", { className: "message-assistant-card" }, [roleHeader]);
 
@@ -945,18 +1032,14 @@
       dom.messagesList.hidden = true;
 
       dom.docReadyTitle.textContent = activeDoc.name;
-      dom.docReadySubtitle.textContent = activeDoc.isSample
-        ? t("docReadySubtitleDemo")
-        : t("docReadySubtitleUploaded");
+      dom.docReadySubtitle.textContent = t("docReadySubtitleUploaded");
 
       dom.suggestedQuestions.innerHTML = "";
-      const suggestions = activeDoc.isSample
-        ? SAMPLE_QA[state.lang].suggestions
-        : [
-            state.lang === "ar"
-              ? "لخّص النقاط الرئيسية في هذا المستند."
-              : "Summarize the key points in this document.",
-          ];
+      const suggestions = [
+        state.lang === "ar"
+          ? "لخّص النقاط الرئيسية في هذا المستند."
+          : "Summarize the key points in this document.",
+      ];
 
       suggestions.forEach((promptText) => {
         const chip = createEl("button", {
@@ -986,7 +1069,7 @@
       : t("inputPlaceholderNoDoc");
 
     const hasText = dom.questionInput.value.trim().length > 0;
-    dom.sendBtn.disabled = state.isGenerating || !hasText;
+    dom.sendBtn.disabled = state.isGenerating || state.isUploading || !hasText;
   }
 
   function renderAll() {
@@ -994,6 +1077,7 @@
     renderDocumentsList();
     renderMainArea();
     updateComposerState();
+    renderHealthStatus();
   }
 
   /* ========================================================================
@@ -1049,11 +1133,6 @@
 
     dom.sidebarUploadBtn.addEventListener("click", openFilePicker);
     dom.composerAttachBtn.addEventListener("click", openFilePicker);
-
-    dom.loadSampleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      loadSampleDocument();
-    });
 
     dom.pdfDropzone.addEventListener("click", (e) => {
       if (e.target.closest("button")) return;
@@ -1116,4 +1195,6 @@
      ======================================================================== */
   bindEvents();
   setLanguage("en");
+  refreshHealth(true);
+  window.setInterval(() => refreshHealth(false), 30000);
 })();

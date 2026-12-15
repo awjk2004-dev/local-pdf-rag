@@ -71,15 +71,15 @@
       <footer class="sidebar-footer">
         <div class="status-card" id="systemStatusCard" aria-live="polite">
           <div class="status-row">
-            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-dot" id="sidebarStatusDot" aria-hidden="true"></span>
             <div class="status-info">
-              <span class="status-title" data-i18n="ollamaStatusTitle">Ollama: Visual Placeholder</span>
-              <span class="status-desc" data-i18n="ollamaStatusDesc">Not verified (frontend only)</span>
+              <span class="status-title" id="statusTitle">Ollama: Checking…</span>
+              <span class="status-desc" id="statusDesc">Connecting to the local server…</span>
             </div>
           </div>
           <div class="model-tags" aria-label="Configured local models">
-            <span class="model-tag">granite3.3:2b</span>
-            <span class="model-tag">qwen3-embedding:0.6b</span>
+            <span class="model-tag" id="modelTagLlm">granite3.3:2b</span>
+            <span class="model-tag" id="modelTagEmbedding">qwen3-embedding:0.6b</span>
           </div>
         </div>
       </footer>
@@ -106,14 +106,14 @@
 
           <div class="topbar-context">
             <span class="topbar-doc-name" id="topbarDocTitle" data-i18n="noDocumentTitle">No document selected</span>
-            <span class="demo-badge" data-i18n="demoBadge">UI Demo</span>
+            <span class="demo-badge" data-i18n="localBadge">Local</span>
           </div>
         </div>
 
         <div class="topbar-end">
-          <div class="topbar-status-pill" title="Ollama status placeholder">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="topbar-status-text" data-i18n="topbarStatusPlaceholder">Ollama: Placeholder</span>
+          <div class="topbar-status-pill" title="Ollama status">
+            <span class="status-dot" id="topbarStatusDot" aria-hidden="true"></span>
+            <span class="topbar-status-text" id="topbarStatusText">Ollama: Checking…</span>
           </div>
 
           <div class="lang-switch" role="group" aria-label="Language selection">
@@ -133,7 +133,7 @@
                 <h1 class="welcome-title" id="welcomeTitle" data-i18n="welcomeTitle">Ask questions about your PDFs privately</h1>
                 <p class="welcome-desc" id="welcomeDesc" data-i18n="welcomeDesc">
                   Inspect documents, ask focused questions, and verify answers against page-level source citations.
-                  Designed for local execution with Ollama. Currently displaying frontend demonstration data.
+                  Designed for local execution with Ollama. Upload a PDF below to get started.
                 </p>
               </div>
 
@@ -155,10 +155,9 @@
                   </svg>
                 </div>
                 <p class="dropzone-title" id="dropzoneTitle" data-i18n="dropzoneTitle">Drop a PDF file here, or choose from your device</p>
-                <p class="dropzone-hint" id="dropzoneHint" data-i18n="dropzoneHint">PDF files only • Local browser preview (no upload to external servers)</p>
+                <p class="dropzone-hint" id="dropzoneHint" data-i18n="dropzoneHint">PDF files only • Processed locally by your own backend and Ollama (max 10 MB)</p>
                 <div class="dropzone-actions">
                   <button type="button" class="btn btn-primary" id="browsePdfBtn" data-i18n="selectPdfBtn">Select PDF</button>
-                  <button type="button" class="btn btn-secondary" id="loadSampleBtn" data-i18n="loadSampleBtn">Load Sample Document (Demo)</button>
                 </div>
                 <p class="dropzone-error" id="dropzoneError" role="alert" hidden></p>
               </div>
@@ -195,7 +194,7 @@
               </div>
 
               <div class="suggestions-block" id="suggestionsBlock">
-                <p class="suggestions-label" data-i18n="suggestedQuestionsLabel">Try a sample question (Demo):</p>
+                <p class="suggestions-label" data-i18n="suggestedQuestionsLabel">Try a suggested question:</p>
                 <div class="suggestions-list" id="suggestedQuestions"></div>
               </div>
             </section>
@@ -246,7 +245,7 @@
               </div>
             </form>
             <p class="composer-footnote" id="composerFootnote" data-i18n="composerFootnote">
-              Frontend demo only: answers and source citations are simulated locally. Backend &amp; Ollama are not connected.
+              Answers are generated locally by Ollama, grounded only in the uploaded document.
             </p>
           </div>
         </div>

@@ -1168,6 +1168,35 @@ html[dir="rtl"] .welcome-title {
   line-height: 1.55;
 }
 
+/* Live backend/Ollama status states (Stage 6) */
+.status-dot.is-ok {
+  background-color: var(--accent);
+}
+
+.status-dot.is-degraded {
+  background-color: #b45309;
+}
+
+.status-dot.is-error {
+  background-color: var(--danger);
+}
+
+.dropzone.is-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.message-demo-tag.is-error {
+  color: var(--danger);
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.doc-item-remove:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 /* ==========================================================================
    Bottom Composer
    ========================================================================== */

@@ -1,7 +1,10 @@
 """FastAPI application entry point for Local PDF Assistant."""
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.chat import router as chat_router
 from backend.app.api.documents import router as documents_router
@@ -41,6 +44,18 @@ def create_app() -> FastAPI:
     application.include_router(documents_router)
     application.include_router(retrieval_router)
     application.include_router(chat_router)
+
+    # Serve the pre-built frontend from this same origin (port 8000) so the
+    # browser experiences no CORS friction in the primary local run mode.
+    # Mounted after the API routers; GET / keeps returning its JSON payload.
+    frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+    if frontend_dir.is_dir():
+        application.mount(
+            "/app",
+            StaticFiles(directory=str(frontend_dir), html=True),
+            name="frontend",
+        )
+
     return application
 
 

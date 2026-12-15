@@ -1,5 +1,6 @@
 """Grounded answer generation service using local Ollama (granite3.3:2b)."""
 
+import re
 from typing import Any, Sequence
 import httpx
 
@@ -70,17 +71,19 @@ def resolve_response_language(question: str, language_pref: str | None) -> str:
     return "ar" if _contains_arabic(question) else "en"
 
 
+_DELIMITER_TAG_PATTERN = re.compile(
+    r"<\s*/?\s*(?:document_excerpts|user_question)\s*>",
+    re.IGNORECASE,
+)
+
+
 def _sanitize_untrusted_excerpt(text: str) -> str:
-    """Neutralize XML delimiter tags inside untrusted PDF content."""
-    sanitized = text
-    for tag in (
-        "<document_excerpts>",
-        "</document_excerpts>",
-        "<user_question>",
-        "</user_question>",
-    ):
-        sanitized = sanitized.replace(tag, tag.replace("<", "&lt;").replace(">", "&gt;"))
-    return sanitized
+    """Neutralize XML delimiter tags inside untrusted PDF content (case-insensitive)."""
+
+    def _escape(match: re.Match[str]) -> str:
+        return match.group(0).replace("<", "&lt;").replace(">", "&gt;")
+
+    return _DELIMITER_TAG_PATTERN.sub(_escape, text)
 
 
 def build_grounded_messages(
