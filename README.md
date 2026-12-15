@@ -111,7 +111,7 @@ Request flow:
 ## Installation (from scratch)
 
 ```bash
-git clone <your-fork-url> local-pdf-rag
+git clone https://github.com/awjk2004-dev/local-pdf-rag.git
 cd local-pdf-rag
 
 python3 -m venv .venv
