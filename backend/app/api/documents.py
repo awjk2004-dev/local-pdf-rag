@@ -6,7 +6,13 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.core.config import get_settings
+from backend.app.services.chat_history import ChatHistoryError
 from backend.app.services.chunker import chunk_document_pages, estimate_tokens
+from backend.app.services.document_identity import (
+    build_pipeline_signature,
+    compute_content_hash,
+    compute_document_id,
+)
 from backend.app.services.document_store import DocumentChunk, DocumentStore
 from backend.app.services.embeddings import EmbeddingServiceError, generate_embeddings
 from backend.app.services.pdf_extractor import (
@@ -82,6 +88,8 @@ async def upload_document(
     try:
         filename = validate_filename_extension(file.filename)
         raw_bytes = await _read_upload_bounded(file, settings.max_upload_bytes)
+        content_hash = compute_content_hash(raw_bytes)
+        pipeline_signature = build_pipeline_signature(settings)
         extracted_doc = await run_in_threadpool(
             extract_pdf_document,
             filename=filename,
@@ -135,7 +143,32 @@ async def upload_document(
         extracted_doc,
         chunks=embedded_chunks,
         embedding_model=settings.embedding_model,
+        content_hash=content_hash,
+        pipeline_signature=pipeline_signature,
     )
+
+    try:
+        canonical_document_id = await run_in_threadpool(
+            request.app.state.chat_history.register_document,
+            content_hash=content_hash,
+            pipeline_signature=pipeline_signature,
+            filename=stored_doc.filename,
+            size_bytes=stored_doc.size_bytes,
+            page_count=stored_doc.page_count,
+            chunk_count=len(stored_doc.chunks),
+            embedding_model=stored_doc.embedding_model,
+            document_id=compute_document_id(content_hash, pipeline_signature),
+        )
+    except ChatHistoryError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={
+                "error_code": exc.error_code,
+                "message": exc.message,
+            },
+        ) from exc
+
+    stored_doc = replace(stored_doc, document_id=canonical_document_id)
     store.set_current(stored_doc)
     return stored_doc.to_upload_response()
 

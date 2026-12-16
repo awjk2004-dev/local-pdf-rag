@@ -59,12 +59,22 @@
       </section>
 
       <!-- Documents Section -->
-      <section class="sidebar-section sidebar-section-grow" aria-labelledby="documentsHeading">
+      <section class="sidebar-section" aria-labelledby="documentsHeading">
         <div class="section-header">
           <h2 class="section-title" id="documentsHeading" data-i18n="documents">Documents</h2>
           <button type="button" class="text-btn" id="sidebarUploadBtn" data-i18n="addPdf">+ Add PDF</button>
         </div>
         <div class="documents-list" id="documentsList" role="list"></div>
+      </section>
+
+      <!-- Conversations Section -->
+      <section class="sidebar-section sidebar-section-grow" aria-labelledby="conversationsHeading">
+        <div class="section-header">
+          <h2 class="section-title" id="conversationsHeading" data-i18n="conversations">Conversations</h2>
+          <button type="button" class="text-btn" id="refreshConversationsBtn" data-i18n="refresh">Refresh</button>
+        </div>
+        <div class="conversations-status" id="conversationsStatus" role="status" aria-live="polite"></div>
+        <div class="documents-list conversations-list" id="conversationsList" role="list"></div>
       </section>
 
       <!-- System Status Placeholder -->
@@ -207,6 +217,7 @@
         <!-- Question Input Area -->
         <div class="composer-region">
           <div class="composer-container">
+            <div class="composer-alert composer-alert-banner" id="conversationModeBanner" role="status" hidden></div>
             <div class="composer-alert" id="composerAlert" role="status" hidden></div>
             <form class="composer-form" id="composerForm" novalidate>
               <label class="sr-only" for="questionInput" data-i18n="inputLabel">Ask a question about the current document</label>
@@ -252,6 +263,20 @@
       </main>
     </div>
   </div>
+
+  <dialog class="confirm-dialog" id="deleteConversationDialog" aria-labelledby="deleteConversationTitle">
+    <form method="dialog" class="confirm-dialog-form">
+      <h2 class="confirm-dialog-title" id="deleteConversationTitle" data-i18n="deleteConversationTitle">Delete conversation?</h2>
+      <p class="confirm-dialog-text" id="deleteConversationText" data-i18n="deleteConversationText">
+        This will permanently delete this conversation and its saved messages. The document will not be deleted.
+      </p>
+      <p class="confirm-dialog-name" id="deleteConversationName"></p>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteConversationBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteConversationBtn" data-i18n="delete">Delete</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/app.js"></script>
 </body>

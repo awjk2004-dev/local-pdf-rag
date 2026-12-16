@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 import os
+from pathlib import Path
 
 
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
@@ -9,6 +10,13 @@ DEFAULT_LLM_MODEL = "granite3.3:2b"
 DEFAULT_EMBEDDING_MODEL = "qwen3-embedding:0.6b"
 DEFAULT_OLLAMA_TIMEOUT_SECONDS = 5.0
 DEFAULT_OLLAMA_EMBED_TIMEOUT_SECONDS = 60.0
+
+# Chat history is persisted locally in SQLite. The database stores document
+# metadata, conversations, messages, and citation snapshots — never PDF bytes,
+# chunks, or embedding vectors.
+DEFAULT_CHAT_DB_PATH = str(
+    Path(__file__).resolve().parents[3] / "data" / "chat_history.sqlite3"
+)
 
 # Conservative safeguards sized for an 8GB RAM local laptop running Ollama alongside FastAPI:
 # - 10 MB max upload keeps raw PDF bytes + PyMuPDF decoding buffers modest in RAM.
@@ -98,6 +106,7 @@ class Settings:
     ollama_chat_timeout_seconds: float = DEFAULT_OLLAMA_CHAT_TIMEOUT_SECONDS
     llm_temperature: float = DEFAULT_LLM_TEMPERATURE
     llm_max_tokens: int = DEFAULT_LLM_MAX_TOKENS
+    chat_db_path: str = DEFAULT_CHAT_DB_PATH
     cors_origins: tuple[str, ...] = field(
         default_factory=lambda: (
             "http://localhost:8000",
@@ -120,11 +129,16 @@ def get_settings() -> Settings:
         os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
         or DEFAULT_EMBEDDING_MODEL
     )
+    chat_db_path = (
+        os.getenv("CHAT_DB_PATH", DEFAULT_CHAT_DB_PATH).strip()
+        or DEFAULT_CHAT_DB_PATH
+    )
 
     return Settings(
         ollama_base_url=ollama_base_url,
         llm_model=llm_model,
         embedding_model=embedding_model,
+        chat_db_path=chat_db_path,
         ollama_embed_timeout_seconds=float(
             _read_positive_int(
                 "OLLAMA_EMBED_TIMEOUT_SECONDS",

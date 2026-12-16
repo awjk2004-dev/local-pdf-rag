@@ -64,6 +64,36 @@
       networkError: "Could not reach the local server. Make sure the backend is running on port 8000.",
       requestFailedPrefix: "Request failed",
       deleteFailed: "Could not remove the document from the server.",
+      conversations: "Conversations",
+      refresh: "Refresh",
+      conversationsLoading: "Loading conversations...",
+      conversationsEmpty: "No saved conversations yet.",
+      conversationsLoadError: "Could not load conversations.",
+      retry: "Retry",
+      untitledConversation: "New conversation",
+      emptyConversation: "No messages yet",
+      conversationReadOnly:
+        "This conversation is read-only. Upload the same PDF to continue.",
+      conversationResumable: "This conversation matches the active PDF. You can continue it.",
+      draftConversation: "New conversation. It will be saved when you send the first question.",
+      uploadPdfToStartConversation: "Upload a PDF before starting a new conversation.",
+      readOnlyComposer: "Read-only: upload the same PDF to continue this conversation.",
+      deleteConversationTitle: "Delete conversation?",
+      deleteConversationText:
+        "This will permanently delete this conversation and its saved messages. The document will not be deleted.",
+      deleteConversationLabel: "Delete conversation",
+      cancel: "Cancel",
+      delete: "Delete",
+      deleting: "Deleting...",
+      loadMore: "Load more",
+      conversationLoadError: "Could not load this conversation.",
+      conversationDeleted: "Conversation deleted.",
+      deleteConversationFailed: "Could not delete the conversation.",
+      savedConversationTag: "Saved",
+      readOnlyTag: "Read-only",
+      activeDocTag: "Active PDF",
+      loadingConversation: "Loading conversation...",
+      noActiveConversation: "Select a conversation or start a new one.",
       statusCheckingTitle: "Ollama: Checking...",
       statusCheckingDesc: "Connecting to the local server...",
       statusOkTitle: "Ollama: Connected",
@@ -136,6 +166,36 @@
       networkError: "تعذر الوصول إلى الخادم المحلي. تأكد أن الخادم الخلفي يعمل على المنفذ 8000.",
       requestFailedPrefix: "فشل الطلب",
       deleteFailed: "تعذر إزالة المستند من الخادم.",
+      conversations: "المحادثات",
+      refresh: "تحديث",
+      conversationsLoading: "جارٍ تحميل المحادثات...",
+      conversationsEmpty: "لا توجد محادثات محفوظة بعد.",
+      conversationsLoadError: "تعذر تحميل المحادثات.",
+      retry: "إعادة المحاولة",
+      untitledConversation: "محادثة جديدة",
+      emptyConversation: "لا توجد رسائل بعد",
+      conversationReadOnly:
+        "هذه المحادثة للقراءة فقط. أعد رفع نفس ملف PDF للاستكمال.",
+      conversationResumable: "هذه المحادثة مرتبطة بملف PDF النشط حالياً. يمكنك الاستكمال.",
+      draftConversation: "محادثة جديدة. سيتم حفظها عند إرسال أول سؤال.",
+      uploadPdfToStartConversation: "حمّل ملف PDF قبل بدء محادثة جديدة.",
+      readOnlyComposer: "للقراءة فقط: أعد رفع نفس ملف PDF للاستكمال.",
+      deleteConversationTitle: "حذف المحادثة؟",
+      deleteConversationText:
+        "سيؤدي هذا إلى حذف المحادثة ورسائلها المحفوظة نهائياً. لن يتم حذف المستند.",
+      deleteConversationLabel: "حذف المحادثة",
+      cancel: "إلغاء",
+      delete: "حذف",
+      deleting: "جارٍ الحذف...",
+      loadMore: "تحميل المزيد",
+      conversationLoadError: "تعذر تحميل هذه المحادثة.",
+      conversationDeleted: "تم حذف المحادثة.",
+      deleteConversationFailed: "تعذر حذف المحادثة.",
+      savedConversationTag: "محفوظة",
+      readOnlyTag: "للقراءة فقط",
+      activeDocTag: "PDF نشط",
+      loadingConversation: "جارٍ تحميل المحادثة...",
+      noActiveConversation: "اختر محادثة أو ابدأ محادثة جديدة.",
       statusCheckingTitle: "Ollama: جارٍ التحقق...",
       statusCheckingDesc: "جارٍ الاتصال بالخادم المحلي...",
       statusOkTitle: "Ollama: متصل",
@@ -222,15 +282,41 @@
      ======================================================================== */
   const state = {
     lang: "en",
-    // The backend keeps exactly one active document in memory; this list
-    // mirrors that reality (at most the backend-active document).
+    // The backend keeps exactly one active document in memory.
     documents: [],
     activeDocId: null,
-    // Map of docId -> array of message objects
-    conversations: {},
+
+    // Persisted conversation list (from backend) and selected conversation.
+    conversationsList: [],
+    conversationsTotal: 0,
+    conversationsOffset: 0,
+    conversationsLoading: false,
+    conversationsError: null,
+    conversationsLoaded: false,
+
+    selectedConversationId: null,
+    selectedConversation: null, // detail payload: {conversation, document, messages}
+    conversationDetailLoading: false,
+    conversationDetailError: null,
+    detailRequestSeq: 0,
+
+    // Draft mode: local-only messages before the first question is saved.
+    draftMode: true,
+    draftMessages: [],
+    draftDocumentId: null,
+
+    // In-flight optimistic messages for the currently selected/draft context.
+    pendingMessages: [],
+
     isGenerating: false,
     isUploading: false,
     activeRequestController: null,
+    activeRequestSeq: 0,
+    activeRequestContext: null, // {conversationId|null, documentId|null, requestSeq:number}
+
+    deletingConversationId: null,
+    pendingDeleteConversation: null,
+
     health: null,
     healthState: "checking", // checking | ok | degraded | unreachable
   };
@@ -246,8 +332,11 @@
     sidebarCloseBtn: document.getElementById("sidebarCloseBtn"),
     newChatBtn: document.getElementById("newChatBtn"),
     sidebarUploadBtn: document.getElementById("sidebarUploadBtn"),
+    refreshConversationsBtn: document.getElementById("refreshConversationsBtn"),
     currentDocContainer: document.getElementById("currentDocContainer"),
     documentsList: document.getElementById("documentsList"),
+    conversationsList: document.getElementById("conversationsList"),
+    conversationsStatus: document.getElementById("conversationsStatus"),
     topbarDocTitle: document.getElementById("topbarDocTitle"),
     langEnBtn: document.getElementById("langEnBtn"),
     langArBtn: document.getElementById("langArBtn"),
@@ -270,10 +359,15 @@
     modelTagEmbedding: document.getElementById("modelTagEmbedding"),
     dropzoneError: document.getElementById("dropzoneError"),
     composerAlert: document.getElementById("composerAlert"),
+    conversationModeBanner: document.getElementById("conversationModeBanner"),
     composerForm: document.getElementById("composerForm"),
     questionInput: document.getElementById("questionInput"),
     composerAttachBtn: document.getElementById("composerAttachBtn"),
     sendBtn: document.getElementById("sendBtn"),
+    deleteConversationDialog: document.getElementById("deleteConversationDialog"),
+    deleteConversationName: document.getElementById("deleteConversationName"),
+    cancelDeleteConversationBtn: document.getElementById("cancelDeleteConversationBtn"),
+    confirmDeleteConversationBtn: document.getElementById("confirmDeleteConversationBtn"),
   };
 
   /* ========================================================================
@@ -360,18 +454,306 @@
     return state.documents.find((d) => d.id === state.activeDocId) || null;
   }
 
-  function getActiveMessages() {
-    if (!state.activeDocId) return [];
-    if (!state.conversations[state.activeDocId]) {
-      state.conversations[state.activeDocId] = [];
+  function getSelectedConversationSummary() {
+    if (!state.selectedConversationId) return null;
+    return state.conversationsList.find((c) => c.conversation_id === state.selectedConversationId) || null;
+  }
+
+  function getSelectedConversationDocumentId() {
+    if (state.selectedConversation && state.selectedConversation.conversation) {
+      return state.selectedConversation.conversation.document_id;
     }
-    return state.conversations[state.activeDocId];
+    const summary = getSelectedConversationSummary();
+    return summary ? summary.document_id : null;
+  }
+
+  function isSelectedConversationResumable() {
+    const activeDoc = getActiveDoc();
+    const convDocId = getSelectedConversationDocumentId();
+    return Boolean(activeDoc && convDocId && activeDoc.id === convDocId);
+  }
+
+  function isReadOnlySelectedConversation() {
+    return Boolean(state.selectedConversationId) && !isSelectedConversationResumable();
+  }
+
+  function canAskCurrentConversation() {
+    const activeDoc = getActiveDoc();
+    if (!activeDoc || state.isUploading) return false;
+    if (state.draftMode) return true;
+    if (state.selectedConversationId) return isSelectedConversationResumable();
+    return false;
+  }
+
+  function getDisplayMessages() {
+    let base = [];
+    if (state.selectedConversationId && state.selectedConversation) {
+      base = mapConversationDetailMessages(state.selectedConversation.messages || []);
+    } else if (state.draftMode) {
+      base = state.draftMessages;
+    }
+    if (Array.isArray(state.pendingMessages) && state.pendingMessages.length) {
+      return base.concat(state.pendingMessages);
+    }
+    return base;
+  }
+
+  function mapConversationDetailMessages(messages) {
+    return (messages || [])
+      .filter((msg) => {
+        if (!msg || !msg.role) return false;
+        if (msg.role === "user") return true;
+        // Only completed assistant turns are shown; pending rows are transient
+        // and must not become a second source of truth for messages.
+        return msg.role === "assistant" && msg.status !== "pending";
+      })
+      .map((msg) => {
+        if (msg.role === "user") {
+          return {
+            id: msg.message_id,
+            role: "user",
+            text: msg.content || "",
+            status: msg.status || "completed",
+            createdAt: msg.created_at,
+          };
+        }
+        const sources = (msg.sources || []).map((s) => ({
+          filename: s.filename,
+          page: s.page_number,
+          excerpt: s.excerpt,
+          section: s.section || "",
+          chunkIndex: s.chunk_index,
+          similarityScore: s.similarity_score,
+        }));
+        const status = msg.status || "answered";
+        return {
+          id: msg.message_id,
+          role: "assistant",
+          status,
+          text: msg.content || "",
+          paragraphs: buildParagraphsFromText(msg.content || "", status),
+          sources,
+          tagKey:
+            status === "insufficient_information"
+              ? "insufficientTag"
+              : status === "error"
+                ? "errorTag"
+                : null,
+          language: msg.language,
+          createdAt: msg.created_at,
+        };
+      });
+  }
+
+  function buildParagraphsFromText(text, status) {
+    const normalized = String(text || "").trim();
+    if (!normalized) return [];
+    if (status === "insufficient_information" || status === "error") return [normalized];
+    return normalized
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
   }
 
   function scrollConversationToBottom() {
     requestAnimationFrame(() => {
       dom.conversationScroll.scrollTop = dom.conversationScroll.scrollHeight;
     });
+  }
+
+  function formatDateTime(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    try {
+      return date.toLocaleTimeString(state.lang === "ar" ? "ar" : "en", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch (_err) {
+      return date.toISOString();
+    }
+  }
+
+  function conversationDisplayTitle(item) {
+    const title = (item && item.title ? String(item.title) : "").trim();
+    if (title) return title;
+    return t("untitledConversation");
+  }
+
+  function conversationPreviewText(item) {
+    // Backend list payload does not include a preview/message snippet.
+    // Use safe available metadata so we do not guess fields.
+    const count =
+      item && typeof item.message_count === "number" && item.message_count >= 0
+        ? `${item.message_count}`
+        : null;
+    const when = formatDateTime(item && (item.updated_at || item.created_at));
+    if (count && when) return `${count} · ${when}`;
+    return count || when || t("emptyConversation");
+  }
+
+  /* ========================================================================
+     6. Conversation API (backend)
+     ======================================================================== */
+  function listConversationsApi(params) {
+    const q = new URLSearchParams();
+    if (params && params.documentId) q.set("document_id", params.documentId);
+    if (params && Number.isFinite(params.limit)) q.set("limit", String(params.limit));
+    if (params && Number.isFinite(params.offset)) q.set("offset", String(params.offset));
+    const suffix = q.toString() ? `?${q.toString()}` : "";
+    return requestJson(`/api/conversations${suffix}`);
+  }
+
+  function createConversationApi(documentId, title) {
+    return requestJson("/api/conversations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ document_id: documentId, title: title || null }),
+    });
+  }
+
+  function getConversationApi(conversationId, options) {
+    return requestJson(`/api/conversations/${encodeURIComponent(conversationId)}`, options || {});
+  }
+
+  function deleteConversationApi(conversationId) {
+    return requestJson(`/api/conversations/${encodeURIComponent(conversationId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  function normalizeConversationSummary(item) {
+    if (!item) return null;
+    return {
+      conversation_id: item.conversation_id,
+      document_id: item.document_id,
+      title: item.title || "",
+      created_at: item.created_at || null,
+      updated_at: item.updated_at || null,
+      message_count:
+        typeof item.message_count === "number"
+          ? item.message_count
+          : Array.isArray(item.messages)
+            ? item.messages.length
+            : 0,
+    };
+  }
+
+  async function loadConversations(options) {
+    const opts = options || {};
+    const append = Boolean(opts.append);
+    const limit = Number.isFinite(opts.limit) ? opts.limit : 50;
+    const offset = append ? state.conversationsOffset : 0;
+    state.conversationsLoading = true;
+    state.conversationsError = null;
+    if (!append) {
+      // keep existing list visible while refreshing, but mark loading
+    }
+    renderConversationsList();
+
+    try {
+      const data = await listConversationsApi({ limit, offset });
+      // Backend returns conversations under `items`; keep `conversations` as a
+      // defensive fallback for older payloads.
+      const rows = Array.isArray(data.items)
+        ? data.items
+        : Array.isArray(data.conversations)
+          ? data.conversations
+          : [];
+      const items = rows.map(normalizeConversationSummary).filter(Boolean);
+      state.conversationsList = append ? state.conversationsList.concat(items) : items;
+      state.conversationsTotal = Number.isFinite(data.total) ? data.total : state.conversationsList.length;
+      state.conversationsOffset = state.conversationsList.length;
+      state.conversationsLoaded = true;
+      state.conversationsError = null;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      state.conversationsError =
+        err instanceof ApiError && err.errorCode === "NETWORK_ERROR"
+          ? t("networkError")
+          : t("conversationsLoadError");
+      if (!append && !state.conversationsLoaded) {
+        state.conversationsList = [];
+      }
+    } finally {
+      state.conversationsLoading = false;
+      renderConversationsList();
+      renderConversationModeBanner();
+    }
+  }
+
+  async function openConversationById(conversationId, options) {
+    const opts = options || {};
+    if (!conversationId) return;
+    cancelPendingGeneration();
+    const isRefreshingSelected = state.selectedConversationId === conversationId;
+    state.draftMode = false;
+    state.selectedConversationId = conversationId;
+    // Keep already-loaded messages visible while refreshing the same conversation.
+    if (!isRefreshingSelected) {
+      state.selectedConversation = null;
+    }
+    state.pendingMessages = [];
+    state.conversationDetailError = null;
+    state.conversationDetailLoading = true;
+    const requestSeq = ++state.detailRequestSeq;
+    clearComposerAlert();
+    closeMobileSidebar();
+    renderAll();
+
+    try {
+      const detail = await getConversationApi(conversationId);
+      if (requestSeq !== state.detailRequestSeq || state.selectedConversationId !== conversationId) {
+        return; // stale response
+      }
+      state.selectedConversation = detail;
+      state.conversationDetailLoading = false;
+      state.conversationDetailError = null;
+
+      // Keep list title/updated info fresh after a question was asked.
+      if (opts.refreshList) {
+        loadConversations();
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      if (requestSeq !== state.detailRequestSeq || state.selectedConversationId !== conversationId) {
+        return;
+      }
+      state.conversationDetailLoading = false;
+      state.conversationDetailError =
+        err instanceof ApiError && err.errorCode === "NETWORK_ERROR"
+          ? t("networkError")
+          : err instanceof ApiError
+            ? err.message
+            : t("conversationLoadError");
+    } finally {
+      if (requestSeq === state.detailRequestSeq) {
+        renderAll();
+      }
+    }
+  }
+
+  function enterDraftMode(options) {
+    const opts = options || {};
+    // Bump detail sequence so stale detail loads cannot repopulate messages
+    // after switching to a new draft.
+    state.detailRequestSeq += 1;
+    cancelPendingGeneration();
+    state.draftMode = true;
+    state.selectedConversationId = null;
+    state.selectedConversation = null;
+    state.conversationDetailError = null;
+    state.conversationDetailLoading = false;
+    if (opts.clearMessages) {
+      state.draftMessages = [];
+      state.draftDocumentId = null;
+    }
+    clearComposerAlert();
+    renderAll();
   }
 
   /* ========================================================================
@@ -461,8 +843,14 @@
   }
 
   // Reflect the backend's single active document in the UI list.
-  function syncActiveDocument(metadata) {
+  // Never wipes persisted conversation history; only local in-memory doc state.
+  function syncActiveDocument(metadata, options) {
+    const opts = options || {};
     if (!metadata || !metadata.document_id) {
+      if (opts.clearIfMissing) {
+        state.documents = [];
+        state.activeDocId = null;
+      }
       return;
     }
     const incoming = docFromHealthMetadata(metadata);
@@ -470,12 +858,15 @@
     if (existing) {
       Object.assign(existing, incoming);
     } else {
-      // Backend active document changed outside this upload (e.g. new session):
-      // it replaces whatever was shown, matching backend behavior.
       state.documents = [incoming];
-      state.conversations = { [incoming.id]: [] };
-      state.activeDocId = incoming.id;
     }
+    // A document change invalidates local-only drafts tied to another document.
+    if (state.draftMode && state.draftDocumentId && state.draftDocumentId !== incoming.id) {
+      state.draftMessages = [];
+      state.draftDocumentId = null;
+    }
+    // Never let a stale health response override the document chosen by a newer upload.
+    state.activeDocId = incoming.id;
     renderAll();
   }
 
@@ -513,14 +904,20 @@
       });
 
       const newDoc = docFromUploadResponse(data, file);
-      // Backend replaces its single active document on upload; mirror that.
+      // Backend replaces its single active in-memory document on upload.
+      // Persisted history is kept; matching conversations become resumable by document_id.
       state.documents = [newDoc];
-      state.conversations = { [newDoc.id]: [] };
       state.activeDocId = newDoc.id;
+      if (state.draftMode && state.draftDocumentId && state.draftDocumentId !== newDoc.id) {
+        state.draftMessages = [];
+        state.draftDocumentId = null;
+      }
       clearComposerAlert();
       clearDropzoneError();
       closeMobileSidebar();
       renderAll();
+      // Refresh list so titles/timestamps remain current; no history is cleared.
+      loadConversations();
     } catch (err) {
       if (err && err.name === "AbortError") return;
       const message =
@@ -550,7 +947,8 @@
     cancelPendingGeneration();
 
     try {
-      // Backend only exposes deletion of its single active document.
+      // Backend only exposes deletion of its single active in-memory document.
+      // Persisted history is NOT deleted.
       await requestJson("/api/documents/current", { method: "DELETE" });
     } catch (err) {
       if (err && err.name === "AbortError") return;
@@ -564,7 +962,6 @@
     }
 
     state.documents = state.documents.filter((d) => d.id !== docId);
-    delete state.conversations[docId];
     if (state.activeDocId === docId) {
       state.activeDocId = null;
     }
@@ -578,11 +975,19 @@
     clearComposerAlert();
     clearDropzoneError();
 
-    if (state.activeDocId) {
-      state.conversations[state.activeDocId] = [];
+    const activeDoc = getActiveDoc();
+    if (!activeDoc) {
+      // Keep history visible; just explain that asking requires an active PDF.
+      enterDraftMode({ clearMessages: false });
+      showComposerAlert(t("uploadPdfToStartConversation"));
+      closeMobileSidebar();
+      return;
     }
+
+    // Draft lazy-create: no backend conversation is created until first question.
+    enterDraftMode({ clearMessages: true });
+    state.draftDocumentId = activeDoc.id;
     closeMobileSidebar();
-    renderAll();
     dom.questionInput.focus();
   }
 
@@ -594,14 +999,10 @@
       state.activeRequestController.abort();
       state.activeRequestController = null;
     }
+    state.activeRequestContext = null;
     state.isGenerating = false;
-
-    // Remove any unfinished loading message in active conversation
-    if (state.activeDocId && Array.isArray(state.conversations[state.activeDocId])) {
-      state.conversations[state.activeDocId] = state.conversations[state.activeDocId].filter(
-        (m) => !m.isLoading
-      );
-    }
+    // Drop transient optimistic/loading messages only; persisted history stays intact.
+    state.pendingMessages = [];
   }
 
   function splitAnswerParagraphs(answerText) {
@@ -613,14 +1014,25 @@
 
   function mapChatSources(data, activeDoc) {
     const filename =
-      (data.retrieval && data.retrieval.filename) || activeDoc.name || "";
-    if (!Array.isArray(data.sources)) return [];
+      (data && data.retrieval && data.retrieval.filename) || (activeDoc && activeDoc.name) || "";
+    if (!data || !Array.isArray(data.sources)) return [];
     return data.sources.map((src) => ({
       filename,
       page: src.page_number,
       excerpt: src.excerpt,
       chunkIndex: src.chunk_index,
     }));
+  }
+
+  function isCurrentRequest(requestSeq, context) {
+    return (
+      state.activeRequestSeq === requestSeq &&
+      state.activeRequestContext &&
+      state.activeRequestContext.requestSeq === requestSeq &&
+      state.activeRequestContext.conversationId === context.conversationId &&
+      state.activeRequestContext.documentId === context.documentId &&
+      state.activeRequestContext.mode === context.mode
+    );
   }
 
   async function submitQuestion(rawText) {
@@ -633,24 +1045,49 @@
       return;
     }
 
-    clearComposerAlert();
-    const messages = getActiveMessages();
-    const targetDocId = activeDoc.id;
+    // Read-only guard: saved conversation selected but active PDF does not match.
+    if (state.selectedConversationId && !isSelectedConversationResumable()) {
+      showComposerAlert(t("readOnlyComposer"));
+      updateComposerState();
+      return;
+    }
 
-    messages.push({
-      id: `msg-${Date.now()}-u`,
+    clearComposerAlert();
+
+    // Capture context at send time.
+    const mode = state.draftMode ? "draft" : "saved";
+    const selectedConversationIdAtSend = state.selectedConversationId;
+    const targetDocId = activeDoc.id;
+    // If a draft was started for a different active document, do not reuse it.
+    if (mode === "draft" && state.draftDocumentId && state.draftDocumentId !== targetDocId) {
+      state.draftMessages = [];
+    }
+    const requestSeq = ++state.activeRequestSeq;
+    const context = {
+      requestSeq,
+      mode,
+      conversationId: selectedConversationIdAtSend || null,
+      documentId: targetDocId,
+    };
+
+    const loadingId = `pending-${Date.now()}-a`;
+    const userPending = {
+      id: `pending-${Date.now()}-u`,
       role: "user",
       text,
-    });
-
-    const loadingId = `msg-${Date.now()}-a`;
-    messages.push({
+      status: "pending",
+    };
+    const assistantPending = {
       id: loadingId,
       role: "assistant",
       isLoading: true,
-    });
+      status: "pending",
+    };
 
+    // Show optimistic messages only in the current visible context.
+    state.pendingMessages = [userPending, assistantPending];
     state.isGenerating = true;
+    state.activeRequestContext = context;
     dom.questionInput.value = "";
     autoResizeTextarea();
     renderMainArea();
@@ -660,68 +1097,133 @@
     const controller = new AbortController();
     state.activeRequestController = controller;
 
-    const replaceLoadingMessage = (assistantMsg) => {
-      const docMessages = state.conversations[targetDocId];
-      if (!docMessages) return;
-      const idx = docMessages.findIndex((m) => m.id === loadingId);
-      if (idx !== -1) {
-        docMessages[idx] = assistantMsg;
-      } else {
-        docMessages.push(assistantMsg);
-      }
+    const replacePendingAssistant = (assistantMsg) => {
+      if (!isCurrentRequest(requestSeq, context)) return;
+      state.pendingMessages = [userPending, assistantMsg];
+      renderMainArea();
+      scrollConversationToBottom();
     };
 
     try {
-      // Language is intentionally not forced: the backend answers in the
-      // language of the question (Arabic questions get Arabic answers).
+      let conversationIdForAsk = selectedConversationIdAtSend;
+
+      // Draft lazy-create: create conversation record only on first question.
+      if (mode === "draft") {
+        const created = await createConversationApi(targetDocId, null);
+        if (!isCurrentRequest(requestSeq, context)) return;
+        const createdConversation = created && created.conversation;
+        if (!createdConversation || !createdConversation.conversation_id) {
+          throw new ApiError(t("requestFailedPrefix"), 0, "INVALID_RESPONSE");
+        }
+        conversationIdForAsk = createdConversation.conversation_id;
+        // Promote context to the created conversation (still same request).
+        state.draftMode = false;
+        state.draftMessages = [];
+        state.draftDocumentId = null;
+        state.selectedConversationId = conversationIdForAsk;
+        state.selectedConversation = null; // will reload after ask
+        // Keep the captured request context unchanged until ask completes;
+        // do not mutate `context` so stale-response checks stay reliable.
+        // Optimistically add to list; authoritative refresh follows.
+        state.conversationsList = [
+          normalizeConversationSummary(createdConversation),
+          ...state.conversationsList.filter((c) => c.conversation_id !== conversationIdForAsk),
+        ];
+        state.conversationsTotal = Math.max(state.conversationsTotal + 1, state.conversationsList.length);
+        renderConversationsList();
+        renderConversationModeBanner();
+      }
+
+      // Safety: never send a question for a conversation that does not match the active doc.
+      if (state.selectedConversationId && !isSelectedConversationResumable()) {
+        throw new ApiError(t("readOnlyComposer"), 409, "CONVERSATION_DOCUMENT_MISMATCH");
+      }
+
+      const payload = { question: text, document_id: targetDocId };
+      if (conversationIdForAsk) payload.conversation_id = conversationIdForAsk;
+
       const data = await requestJson("/api/chat/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text, document_id: targetDocId }),
+        body: JSON.stringify(payload),
         signal: controller.signal,
       });
 
-      const isInsufficient = data.status === "insufficient_information";
-      replaceLoadingMessage({
-        id: loadingId,
-        role: "assistant",
-        isLoading: false,
-        status: data.status,
-        tagText: isInsufficient ? t("insufficientTag") : null,
-        paragraphs: splitAnswerParagraphs(data.answer),
-        sources: isInsufficient ? [] : mapChatSources(data, activeDoc),
-      });
+      if (!isCurrentRequest(requestSeq, context)) return;
+
+      // The backend persisted the turn; reload detail to keep a single source of truth.
+      const answeredConversationId = data.conversation_id || conversationIdForAsk;
+      state.pendingMessages = [];
+      state.activeRequestController = null;
+      state.activeRequestContext = null;
+
+      if (answeredConversationId) {
+        state.selectedConversationId = answeredConversationId;
+        state.draftMode = false;
+        await openConversationById(answeredConversationId, { refreshList: true });
+      } else {
+        // Stateless fallback (should not happen in this flow), keep local draft message.
+        state.draftMessages = state.draftMessages.concat([
+          userPending,
+          {
+            id: loadingId,
+            role: "assistant",
+            status: data.status,
+            tagKey: data.status === "insufficient_information" ? "insufficientTag" : null,
+            paragraphs: splitAnswerParagraphs(data.answer),
+            sources: data.status === "insufficient_information" ? [] : mapChatSources(data, activeDoc),
+          },
+        ]);
+        renderAll();
+      }
+      scrollConversationToBottom();
+      return;
     } catch (err) {
       if (err && err.name === "AbortError") {
-        // Cancelled by document switch / new conversation: loading bubble
-        // was already removed by cancelPendingGeneration().
+        // Cancelled by user navigation/switch; pending messages already cleared.
         return;
       }
+      if (!isCurrentRequest(requestSeq, context)) return;
+
       const message =
         err instanceof ApiError ? err.message : (err && err.message) || t("networkError");
-      replaceLoadingMessage({
+      replacePendingAssistant({
         id: loadingId,
         role: "assistant",
         isLoading: false,
         isError: true,
-        tagText: t("errorTag"),
+        status: "error",
+        tagKey: "errorTag",
         paragraphs: [message],
         sources: [],
       });
+      // If the request may have created/saved something before failing in an unexpected way,
+      // reload the selected conversation detail/list when we have a saved conversation.
+      if (context.conversationId) {
+        // Keep the visible error bubble, but also refresh detail in background.
+        loadConversations();
+      }
+      showComposerAlert(message);
       if (err instanceof ApiError && err.status >= 400) {
-        // Reconcile status/document list (e.g. Ollama down, stale document).
-        refreshHealth(err.errorCode === "DOCUMENT_NOT_FOUND" || err.errorCode === "NO_ACTIVE_DOCUMENT");
+        refreshHealth(
+          err.errorCode === "DOCUMENT_NOT_FOUND" || err.errorCode === "NO_ACTIVE_DOCUMENT"
+        );
       }
     } finally {
       if (state.activeRequestController === controller) {
         state.activeRequestController = null;
       }
-      state.isGenerating = false;
-      if (state.conversations[targetDocId]) {
-        renderMainArea();
-        scrollConversationToBottom();
+      if (state.activeRequestContext && state.activeRequestContext.requestSeq === requestSeq) {
+        state.activeRequestContext = null;
       }
-      updateComposerState();
+      if (state.activeRequestSeq === requestSeq) {
+        state.isGenerating = false;
+      }
+      // Only rerender if this request still owns the UI.
+      if (requestSeq === state.activeRequestSeq) {
+        renderMainArea();
+        updateComposerState();
+      }
     }
   }
 
@@ -777,8 +1279,23 @@
       state.health = data;
       state.healthState = data.status === "ok" ? "ok" : "degraded";
       renderHealthStatus();
-      if (syncDocument !== false && data.active_document) {
-        syncActiveDocument(data.active_document);
+      if (syncDocument !== false) {
+        if (data.active_document) {
+          syncActiveDocument(data.active_document);
+        } else {
+          // Backend has no active in-memory document (common after restart).
+          // Keep persisted conversation history; mark no active doc.
+          const hadActive = Boolean(state.activeDocId);
+          state.documents = [];
+          state.activeDocId = null;
+          if (state.draftMode) {
+            state.draftMessages = [];
+            state.draftDocumentId = null;
+          }
+          state.pendingMessages = [];
+          if (hadActive) renderAll();
+          else renderConversationModeBanner();
+        }
       }
     } catch (err) {
       state.health = null;
@@ -895,6 +1412,108 @@
     });
   }
 
+  function renderConversationsList() {
+    const list = dom.conversationsList;
+    const status = dom.conversationsStatus;
+    if (!list || !status) return;
+    list.innerHTML = "";
+    status.innerHTML = "";
+    status.className = "conversations-status";
+
+    if (state.conversationsLoading) {
+      status.textContent = t("conversationsLoading");
+    } else if (state.conversationsError) {
+      status.classList.add("is-error");
+      status.appendChild(createEl("span", { text: state.conversationsError }));
+      const retryBtn = createEl("button", {
+        className: "text-btn",
+        text: t("retry"),
+        attrs: { type: "button" },
+      });
+      retryBtn.addEventListener("click", () => loadConversations());
+      status.appendChild(retryBtn);
+    }
+
+    if (!state.conversationsList.length && !state.conversationsLoading) {
+      list.appendChild(
+        createEl("div", {
+          className: "documents-empty",
+          text: state.conversationsError ? t("conversationsLoadError") : t("conversationsEmpty"),
+        })
+      );
+      return;
+    }
+
+    const activeDoc = getActiveDoc();
+    state.conversationsList.forEach((conv) => {
+      const isSelected = conv.conversation_id === state.selectedConversationId;
+      const matchesActiveDoc = Boolean(activeDoc && activeDoc.id === conv.document_id);
+      const item = createEl("div", {
+        className: `doc-item conversation-item${isSelected ? " is-active" : ""}`,
+        attrs: { role: "listitem" },
+      });
+
+      const selectBtn = createEl("button", {
+        className: "doc-item-select conversation-item-select",
+        attrs: {
+          type: "button",
+          "aria-pressed": String(isSelected),
+          title: conversationDisplayTitle(conv),
+        },
+      });
+      selectBtn.addEventListener("click", () => openConversationById(conv.conversation_id));
+
+      const badge = matchesActiveDoc
+        ? createEl("span", { className: "conversation-badge is-active-doc", text: t("activeDocTag") })
+        : createEl("span", { className: "conversation-badge", text: t("readOnlyTag") });
+
+      selectBtn.appendChild(
+        createEl("span", { className: "doc-item-icon" }, [getFileIcon(15)])
+      );
+      selectBtn.appendChild(
+        createEl("span", { className: "doc-item-text" }, [
+          createEl("span", { className: "doc-item-name", text: conversationDisplayTitle(conv) }),
+          createEl("span", { className: "doc-item-sub", text: conversationPreviewText(conv) }),
+          createEl("span", { className: "conversation-badges" }, [badge]),
+        ])
+      );
+
+      const deleteBtn = createEl(
+        "button",
+        {
+          className: "doc-item-remove",
+          attrs: {
+            type: "button",
+            "aria-label": t("deleteConversationLabel"),
+            title: t("deleteConversationLabel"),
+          },
+        },
+        [getCloseIcon(14)]
+      );
+      deleteBtn.disabled = state.deletingConversationId === conv.conversation_id;
+      deleteBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        promptDeleteConversation(conv);
+      });
+
+      item.appendChild(selectBtn);
+      item.appendChild(deleteBtn);
+      list.appendChild(item);
+    });
+
+    if (state.conversationsOffset < state.conversationsTotal && !state.conversationsLoading) {
+      const moreWrap = createEl("div", { className: "conversations-more" });
+      const moreBtn = createEl("button", {
+        className: "text-btn",
+        text: t("loadMore"),
+        attrs: { type: "button" },
+      });
+      moreBtn.addEventListener("click", () => loadConversations({ append: true }));
+      moreWrap.appendChild(moreBtn);
+      list.appendChild(moreWrap);
+    }
+  }
+
   function renderSourceItem(source) {
     const sourceItem = createEl("div", { className: "source-item" });
 
@@ -954,11 +1573,12 @@
       avatar,
       createEl("span", { text: t("assistantLabel") }),
     ];
-    if (msg.tagText) {
+    const tagText = msg.tagKey ? t(msg.tagKey) : msg.tagText;
+    if (tagText) {
       roleHeaderChildren.push(
         createEl("span", {
-          className: `message-demo-tag${msg.isError ? " is-error" : ""}`,
-          text: msg.tagText,
+          className: `message-demo-tag${msg.isError || msg.status === "error" ? " is-error" : ""}`,
+          text: tagText,
         })
       );
     }
@@ -1014,33 +1634,91 @@
     return createEl("article", { className: "message message-assistant" }, [card]);
   }
 
-  function renderMainArea() {
-    const activeDoc = getActiveDoc();
-    const messages = getActiveMessages();
+  function renderConversationModeBanner() {
+    const banner = dom.conversationModeBanner;
+    if (!banner) return;
+    let message = "";
+    let kind = "";
 
-    if (!activeDoc) {
-      dom.welcomePanel.hidden = false;
-      dom.docReadyPanel.hidden = true;
-      dom.messagesList.hidden = true;
+    if (state.conversationDetailLoading && state.selectedConversationId) {
+      message = t("loadingConversation");
+      kind = "is-info";
+    } else if (state.conversationDetailError) {
+      message = state.conversationDetailError;
+      kind = "is-error";
+    } else if (state.selectedConversationId) {
+      if (isReadOnlySelectedConversation()) {
+        message = t("conversationReadOnly");
+        kind = "is-warning";
+      } else if (isSelectedConversationResumable()) {
+        message = t("conversationResumable");
+        kind = "is-info";
+      }
+    } else if (state.draftMode && getActiveDoc()) {
+      message = t("draftConversation");
+      kind = "is-info";
+    } else if (state.draftMode) {
+      message = t("noActiveConversation");
+      kind = "is-info";
+    }
+
+    if (!message) {
+      banner.hidden = true;
+      banner.textContent = "";
+      banner.className = "composer-alert composer-alert-banner";
       return;
     }
 
-    dom.welcomePanel.hidden = true;
+    banner.textContent = message;
+    banner.className = `composer-alert composer-alert-banner ${kind}`.trim();
+    banner.hidden = false;
+  }
 
-    if (messages.length === 0) {
+  function renderMainArea() {
+    const messages = getDisplayMessages();
+
+    if (state.conversationDetailLoading && state.selectedConversationId && !messages.length) {
+      dom.welcomePanel.hidden = true;
+      dom.docReadyPanel.hidden = true;
+      dom.messagesList.hidden = false;
+      dom.messagesList.innerHTML = "";
+      dom.messagesList.appendChild(
+        createEl("div", { className: "documents-empty", text: t("loadingConversation") })
+      );
+      scrollConversationToBottom();
+      return;
+    }
+
+    if (!messages.length) {
+      const activeDoc = getActiveDoc();
+      if (!activeDoc && !state.selectedConversationId) {
+        dom.welcomePanel.hidden = false;
+        dom.docReadyPanel.hidden = true;
+        dom.messagesList.hidden = true;
+        return;
+      }
+
+      dom.welcomePanel.hidden = true;
       dom.docReadyPanel.hidden = false;
       dom.messagesList.hidden = true;
 
-      dom.docReadyTitle.textContent = activeDoc.name;
-      dom.docReadySubtitle.textContent = t("docReadySubtitleUploaded");
+      const title = state.selectedConversation
+        ? conversationDisplayTitle(state.selectedConversation.conversation || {})
+        : activeDoc
+          ? activeDoc.name
+          : t("noActiveConversation");
+      dom.docReadyTitle.textContent = title;
+      dom.docReadySubtitle.textContent = t("emptyConversation");
 
       dom.suggestedQuestions.innerHTML = "";
-      const suggestions = [
-        state.lang === "ar"
-          ? "لخّص النقاط الرئيسية في هذا المستند."
-          : "Summarize the key points in this document.",
-      ];
-
+      const canAsk = canAskCurrentConversation();
+      const suggestions = canAsk
+        ? [
+            state.lang === "ar"
+              ? "لخّص النقاط الرئيسية في هذا المستند."
+              : "Summarize the key points in this document.",
+          ]
+        : [];
       suggestions.forEach((promptText) => {
         const chip = createEl("button", {
           className: "suggestion-chip",
@@ -1053,6 +1731,7 @@
       return;
     }
 
+    dom.welcomePanel.hidden = true;
     dom.docReadyPanel.hidden = true;
     dom.messagesList.hidden = false;
     dom.messagesList.innerHTML = "";
@@ -1064,18 +1743,30 @@
 
   function updateComposerState() {
     const activeDoc = getActiveDoc();
-    dom.questionInput.placeholder = activeDoc
-      ? t("inputPlaceholderWithDoc")
-      : t("inputPlaceholderNoDoc");
+    const readOnly = Boolean(state.selectedConversationId) && !isSelectedConversationResumable();
+
+    if (readOnly) {
+      dom.questionInput.placeholder = t("readOnlyComposer");
+    } else {
+      dom.questionInput.placeholder = activeDoc
+        ? t("inputPlaceholderWithDoc")
+        : t("inputPlaceholderNoDoc");
+    }
 
     const hasText = dom.questionInput.value.trim().length > 0;
-    dom.sendBtn.disabled = state.isGenerating || state.isUploading || !hasText;
+    dom.questionInput.disabled = readOnly || state.isGenerating || state.isUploading;
+    dom.questionInput.readOnly = readOnly;
+    dom.composerAttachBtn.disabled = readOnly || state.isUploading || state.isGenerating;
+    dom.sendBtn.disabled =
+      readOnly || state.isGenerating || state.isUploading || !hasText || !activeDoc;
   }
 
   function renderAll() {
     renderCurrentDocument();
     renderDocumentsList();
+    renderConversationsList();
     renderMainArea();
+    renderConversationModeBanner();
     updateComposerState();
     renderHealthStatus();
   }
@@ -1102,6 +1793,79 @@
   }
 
   /* ========================================================================
+     10b. Conversation Delete Confirmation
+     ======================================================================== */
+  function promptDeleteConversation(item) {
+    if (!item || !item.conversation_id) return;
+    if (state.deletingConversationId) {
+      showComposerAlert(t("processingBusy"));
+      return;
+    }
+    state.pendingDeleteConversation = item;
+    if (dom.deleteConversationName) {
+      dom.deleteConversationName.textContent = conversationDisplayTitle(item);
+    }
+    if (dom.deleteConversationDialog && typeof dom.deleteConversationDialog.showModal === "function") {
+      dom.deleteConversationDialog.showModal();
+    } else {
+      // Fallback for browsers without dialog support: explicit confirm.
+      if (window.confirm(`${t("deleteConversationTitle")}\n${conversationDisplayTitle(item)}`)) {
+        deleteConversationById(item.conversation_id);
+      } else {
+        state.pendingDeleteConversation = null;
+      }
+    }
+  }
+
+  function closeDeleteDialog() {
+    state.pendingDeleteConversation = null;
+    if (dom.deleteConversationDialog && dom.deleteConversationDialog.open) {
+      dom.deleteConversationDialog.close();
+    }
+  }
+
+  async function deleteConversationById(conversationId) {
+    if (!conversationId || state.deletingConversationId) return;
+    state.deletingConversationId = conversationId;
+    renderConversationsList();
+
+    try {
+      await deleteConversationApi(conversationId);
+      state.conversationsList = state.conversationsList.filter(
+        (c) => c.conversation_id !== conversationId
+      );
+      state.conversationsTotal = Math.max(0, state.conversationsTotal - 1);
+      state.conversationsOffset = state.conversationsList.length;
+
+      if (state.selectedConversationId === conversationId) {
+        // Do not delete/replace the active document; only move UI to draft.
+        const activeDoc = getActiveDoc();
+        enterDraftMode({ clearMessages: true });
+        if (activeDoc) {
+          showComposerAlert(t("conversationDeleted"));
+        }
+      }
+      closeDeleteDialog();
+      renderAll();
+      // Re-fetch authoritative list state (no local-only deletion state retained).
+      loadConversations();
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      const message =
+        err instanceof ApiError && err.errorCode === "NETWORK_ERROR"
+          ? t("networkError")
+          : t("deleteConversationFailed");
+      showComposerAlert(message);
+      closeDeleteDialog();
+      // Keep item in list on failure; refresh from backend.
+      loadConversations();
+    } finally {
+      state.deletingConversationId = null;
+      renderConversationsList();
+    }
+  }
+
+  /* ========================================================================
      11. Event Listeners
      ======================================================================== */
   function bindEvents() {
@@ -1120,6 +1884,38 @@
     });
 
     dom.newChatBtn.addEventListener("click", startNewConversation);
+
+    if (dom.refreshConversationsBtn) {
+      dom.refreshConversationsBtn.addEventListener("click", () => loadConversations());
+    }
+
+    if (dom.cancelDeleteConversationBtn) {
+      dom.cancelDeleteConversationBtn.addEventListener("click", closeDeleteDialog);
+    }
+
+    if (dom.confirmDeleteConversationBtn) {
+      dom.confirmDeleteConversationBtn.addEventListener("click", () => {
+        const pending = state.pendingDeleteConversation;
+        if (!pending) return;
+        const label = dom.confirmDeleteConversationBtn;
+        const originalText = label.textContent;
+        label.textContent = t("deleting");
+        label.disabled = true;
+        Promise.resolve(deleteConversationById(pending.conversation_id)).finally(() => {
+          label.textContent = originalText;
+          label.disabled = false;
+        });
+      });
+    }
+
+    if (dom.deleteConversationDialog) {
+      dom.deleteConversationDialog.addEventListener("cancel", () => {
+        state.pendingDeleteConversation = null;
+      });
+      dom.deleteConversationDialog.addEventListener("close", () => {
+        state.pendingDeleteConversation = null;
+      });
+    }
 
     const openFilePicker = () => {
       dom.pdfFileInput.value = "";
@@ -1195,6 +1991,8 @@
      ======================================================================== */
   bindEvents();
   setLanguage("en");
+  // Load persisted conversation history even when no PDF is active in memory.
+  loadConversations();
   refreshHealth(true);
   window.setInterval(() => refreshHealth(false), 30000);
 })();

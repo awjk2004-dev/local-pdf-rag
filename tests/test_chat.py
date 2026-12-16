@@ -3,7 +3,9 @@
 import asyncio
 import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -146,7 +148,11 @@ class TestChatAskEndpoint(unittest.TestCase):
     """Tests for POST /api/chat/ask using mocked Ollama embedding & chat responses."""
 
     def setUp(self) -> None:
-        self.app = create_app()
+        self._temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp_dir.cleanup)
+        self.app = create_app(
+            Settings(chat_db_path=str(Path(self._temp_dir.name) / "chat.sqlite3"))
+        )
         self.client = TestClient(self.app)
 
     def test_successful_english_answer_and_page_citations(self) -> None:

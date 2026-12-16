@@ -43,6 +43,8 @@ class StoredDocument:
     pages: tuple[ExtractedPage, ...]
     chunks: tuple[DocumentChunk, ...] = ()
     embedding_model: str = ""
+    content_hash: str = ""
+    pipeline_signature: str = ""
 
     def to_metadata(self) -> dict[str, Any]:
         """Return safe metadata without exposing extracted text or vectors."""

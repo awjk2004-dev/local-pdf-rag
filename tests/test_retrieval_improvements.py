@@ -5,7 +5,9 @@ All tests are hermetic (Ollama mocked) and use synthetic fixtures only.
 """
 
 import asyncio
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pymupdf
@@ -390,7 +392,11 @@ class TestChatSummaryCoverageAndGates(unittest.TestCase):
 
 class TestUploadSectionedFixture(unittest.TestCase):
     def test_upload_cleans_headings_and_groups_header_facts(self) -> None:
-        app = create_app()
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        app = create_app(
+            Settings(chat_db_path=str(Path(temp_dir.name) / "chat.sqlite3"))
+        )
         client = TestClient(app)
 
         async def fake_embed(texts, _settings):

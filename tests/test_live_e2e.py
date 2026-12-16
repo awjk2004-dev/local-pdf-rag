@@ -12,13 +12,15 @@ reachable the test skips itself instead of failing.
 """
 
 import os
+import tempfile
 import unittest
+from pathlib import Path
 
 import httpx
 import pymupdf
 from fastapi.testclient import TestClient
 
-from backend.app.core.config import get_settings
+from backend.app.core.config import Settings, get_settings
 from backend.app.main import create_app
 
 
@@ -75,7 +77,13 @@ class TestLiveEndToEnd(unittest.TestCase):
         if not _ollama_models_available():
             self.skipTest("Ollama unreachable or required models not pulled")
 
-        client = TestClient(create_app())
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        client = TestClient(
+            create_app(
+                Settings(chat_db_path=str(Path(temp_dir.name) / "chat.sqlite3"))
+            )
+        )
         upload = client.post(
             "/api/documents/upload",
             files={"file": ("live_e2e.pdf", _make_pdf_bytes(), "application/pdf")},

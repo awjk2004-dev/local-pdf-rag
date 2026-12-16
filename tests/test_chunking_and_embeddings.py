@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -156,7 +158,11 @@ class TestEmbeddingsAndStorage(unittest.TestCase):
         self.assertEqual(ctx2.exception.error_code, "INVALID_EMBEDDING_RESPONSE")
 
     def test_upload_stores_chunks_and_vectors_and_replacement_clears_previous(self) -> None:
-        app = create_app()
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        app = create_app(
+            Settings(chat_db_path=str(Path(temp_dir.name) / "chat.sqlite3"))
+        )
         client = TestClient(app)
 
         async def fake_embed(texts, _settings):

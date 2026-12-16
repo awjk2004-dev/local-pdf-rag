@@ -1,12 +1,15 @@
 """Tests for Phase 2 PDF upload, PyMuPDF extraction, deletion, and health metadata."""
 
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pymupdf
 from fastapi.testclient import TestClient
 
+from backend.app.core.config import Settings
 from backend.app.main import create_app
 
 
@@ -53,7 +56,13 @@ class TestDocumentEndpoints(unittest.TestCase):
     """Integration tests for /api/documents/upload, /current, and /api/health."""
 
     def setUp(self) -> None:
-        self.app = create_app()
+        self._temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp_dir.cleanup)
+        self.app = create_app(
+            Settings(
+                chat_db_path=str(Path(self._temp_dir.name) / "chat.sqlite3")
+            )
+        )
         self.client = TestClient(self.app)
 
     def test_valid_text_pdf_preserves_original_page_numbers(self) -> None:

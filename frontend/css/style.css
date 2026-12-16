@@ -308,6 +308,57 @@ html[dir="rtl"] .section-title {
   line-height: 1.5;
 }
 
+/* Conversations list */
+
+.conversations-status {
+  min-height: 0;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.conversations-status.is-error {
+  color: var(--danger);
+}
+
+.conversation-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.conversation-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: rgba(255, 255, 255, 0.6);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.conversation-badge.is-active-doc {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.conversations-more {
+  padding: 6px 10px 12px;
+}
+
+.conversation-item .doc-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .doc-item {
   display: flex;
   align-items: center;
@@ -1222,6 +1273,89 @@ html[dir="rtl"] .welcome-title {
   border: 1px solid var(--border-subtle);
   font-size: 0.8rem;
   color: var(--text-secondary);
+}
+
+.composer-alert-banner.is-info {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.composer-alert-banner.is-warning {
+  background-color: #fff8e8;
+  border-color: #e8d4a8;
+  color: #7a5a16;
+}
+
+.composer-alert-banner.is-error {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* Confirm dialog for conversation deletion */
+
+.confirm-dialog {
+  width: min(420px, calc(100% - 32px));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 12px 36px rgba(23, 28, 25, 0.18);
+}
+
+.confirm-dialog::backdrop {
+  background-color: rgba(23, 28, 25, 0.35);
+}
+
+.confirm-dialog-form {
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirm-dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.confirm-dialog-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.confirm-dialog-name {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #871d1d;
+  border-color: #871d1d;
 }
 
 .composer-form {
