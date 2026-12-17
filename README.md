@@ -23,6 +23,12 @@ external services, no API keys.
   language toggle; answers follow the language of your question.
 - **Live status** — the sidebar and top bar reflect real backend/Ollama
   health (connected / degraded / unreachable) and the active models.
+- **Persistent chat history (SQLite)** — conversations, messages, and
+  citation snapshots are stored locally in SQLite, so past chats survive
+  restarts. Re-uploading the same PDF (recognized by content hash +
+  processing pipeline) makes its old conversations resumable; opening a
+  conversation for a different document is read-only. Only metadata,
+  messages, and citations are stored — never PDF bytes, chunks, or vectors.
 - **Hardened uploads** — size and page limits, encrypted/corrupt PDF
   rejection, and filename sanitization before anything is processed.
 
@@ -38,6 +44,7 @@ external services, no API keys.
 │  api/        documents · chat · retrieval · health              │
 │  services/   pdf_extractor → chunker → embeddings (Ollama)      │
 │              document_store (single active doc, in memory)      │
+│              chat_store (SQLite: conversations + citations)     │
 │              retrieval (cosine + threshold)                     │
 │              answer_generator (grounded prompt → Ollama chat)   │
 └──────────────┬──────────────────────────────────────────────────┘
@@ -74,7 +81,7 @@ Request flow:
 | Frontend | HTML, CSS, vanilla JavaScript — no framework, no build step |
 | LLM (generation) | `granite3.3:2b` via Ollama |
 | Embeddings | `qwen3-embedding:0.6b` via Ollama |
-| Storage | In-memory only (single active document; nothing persisted to disk) |
+| Storage | Active document/chunks/vectors in memory; chat history in local SQLite (stdlib `sqlite3`, no extra dependency) |
 
 ## Project structure
 
@@ -153,7 +160,9 @@ Open **http://127.0.0.1:8000/app/** in your browser.
 3. If the document does not contain the answer, you will see an
    *Insufficient information* response with no sources — by design.
 4. **Remove document** (× in the sidebar list) deletes the active document
-   from the backend. **New Conversation** clears only the chat view.
+   from the backend; saved conversations stay in SQLite. **New Conversation**
+   starts a fresh chat; past conversations live in the sidebar and can be
+   reopened, continued (when the same PDF is active), or deleted.
 5. Uploading a new PDF replaces the previous document everywhere
    (backend keeps exactly one active document).
 
@@ -188,7 +197,11 @@ irrelevant chunks (and over-citation), too high rejects valid evidence.
 | `POST /api/documents/upload` | `multipart/form-data` with a PDF under field `file`; returns document metadata and extracted pages. Replaces the active document. |
 | `DELETE /api/documents/current` | Clears the active document, chunks, and vectors |
 | `POST /api/retrieval/search` | `{question, document_id, top_k?}` → ranked chunks with similarity scores |
-| `POST /api/chat/ask` | `{question, document_id, top_k?, language?}` → `{answer, status, language, model, sources[], retrieval}` where `status` is `answered` or `insufficient_information` |
+| `POST /api/chat/ask` | `{question, document_id, top_k?, language?, conversation_id?}` → `{answer, status, language, model, sources[], retrieval}` where `status` is `answered` or `insufficient_information`; with `conversation_id`, the turn is saved to that conversation (409 if it belongs to a different document) |
+| `POST /api/conversations` | Create a conversation for the active document |
+| `GET /api/conversations` | List conversations (newest first, paginated, filterable by document) |
+| `GET /api/conversations/{id}` | Conversation detail with messages and saved sources |
+| `DELETE /api/conversations/{id}` | Delete a conversation and its messages |
 
 Errors return `{"detail": {"error_code": "...", "message": "..."}}`
 with the matching HTTP status (400 validation, 404 no/stale document,
@@ -216,8 +229,10 @@ call loads the model).
 
 ## Security & privacy notes
 
-- Uploaded PDFs are processed **in memory only** — they are never written
-  to disk, and nothing survives a server restart.
+- Uploaded PDFs are processed **in memory only** — PDF bytes, chunks, and
+  vectors are never written to disk. Chat history (document metadata,
+  messages, citation snapshots) is stored in a local SQLite database file
+  that stays on your machine and is git-ignored.
 - Filenames are sanitized (basename only, control/path characters removed)
   and used purely as display labels, never as filesystem paths.
 - Uploads are size-bounded while streaming, header-checked, rejected when
@@ -237,11 +252,11 @@ call loads the model).
 ## Known limitations
 
 - **One document at a time.** The backend holds a single active document
-  in memory; uploading a new PDF replaces the previous one (chat history
-  for it is discarded), and restarting the server clears the document.
-  The UI mirrors this reality.
-- **No persistence or accounts.** No database, no user sessions, no chat
-  history beyond the current browser session.
+  in memory; uploading a new PDF replaces the previous one, and restarting
+  the server clears the active document (saved conversations remain in
+  SQLite and become resumable when the same PDF is re-uploaded).
+- **Local single-user persistence.** Chat history is stored in SQLite on
+  your machine only; there are no accounts or user sessions.
 - **Text PDFs only.** Scanned/image PDFs without an embedded text layer
   are rejected (`NO_EXTRACTABLE_TEXT`); there is no OCR. Extraction
   follows the PDF's internal text order, which can occasionally differ
@@ -286,7 +301,8 @@ MIT — see [LICENSE](LICENSE).
 تُرفع الملفات إلى خادم FastAPI محلي، تُستخرج نصوصها وتُقسّم إلى مقاطع
 وتُضمَّن بنموذج `qwen3-embedding:0.6b` عبر Ollama، ثم يولّد
 `granite3.3:2b` إجابات مستندة فقط إلى المقاطع المسترجعة مع توثيق رقم
-الصفحة والمقتطف لكل مصدر. عند غياب المعلومات الكافية يصرّح التطبيق بذلك
+الصفحة والمقتطف لكل مصدر، ويحفظ سجل المحادثات محلياً في SQLite
+(بيانات وصفية ورسائل ومصادر فقط، دون حفظ ملف PDF نفسه). عند غياب المعلومات الكافية يصرّح التطبيق بذلك
 بدلاً من الاختلاق. الواجهة ثنائية اللغة (عربي RTL / إنجليزي LTR) وتُقدَّم
 نفسها من الخادم على المسار `/app/`. التشغيل: ثبت الحزم من
 `backend/requirements.txt` واسحب النموذجين عبر Ollama ثم شغّل
